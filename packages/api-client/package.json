@@ -1,0 +1,6 @@
+{
+  "name": "@docwright/api-client", "version": "0.0.0", "private": true,
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "generate": "openapi-typescript ../../contracts/openapi/docwright.yaml -o src/schema.ts", "typecheck": "tsc --noEmit -p ." },
+  "devDependencies": { "@docwright/tsconfig": "workspace:*", "openapi-typescript": "7.13.0", "typescript": "5.9.3" }
+}

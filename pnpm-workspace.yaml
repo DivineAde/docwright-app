@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+overrides:
+  postcss: ">=8.5.23 <9"
+  sharp: ">=0.35.5 <0.36"

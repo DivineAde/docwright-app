@@ -1,0 +1,26 @@
+/* Ink on paper, on a cool desk. The yellow flag is the single accent that
+   means "look here / sign here"; ballpoint blue means "this is clickable". */
+:root {
+  --desk: #e9edf3;
+  --paper: #ffffff;
+  --ink: #14213d;
+  --ink-soft: #55607a;
+  --rule: #d3d9e4;
+  --pen: #1f3fd1;
+  --pen-ink: #ffffff;
+  --flag: #ffd23f;
+  --flag-ink: #231a00;
+  --sealed: #136f4b;
+  --alert: #b42318;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --desk: #0e1424; --paper: #172036; --ink: #eef1f8; --ink-soft: #a7b0c7; --rule: #2b3653;
+    --pen: #8ea2ff; --pen-ink: #0e1424; --sealed: #59c99a; --alert: #ff8a80; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --desk: #0e1424; --paper: #172036; --ink: #eef1f8; --ink-soft: #a7b0c7; --rule: #2b3653;
+  --pen: #8ea2ff; --pen-ink: #0e1424; --sealed: #59c99a; --alert: #ff8a80; color-scheme: dark;
+}

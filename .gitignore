@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.turbo/
+dist/
+.data/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+apps/web/public/pdfjs/
+backend/bin/

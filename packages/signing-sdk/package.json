@@ -1,0 +1,8 @@
+{
+  "name": "@docwright/signing-sdk", "version": "1.0.0", "type": "module",
+  "main": "./dist/index.js", "types": "./dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "files": ["dist"],
+  "scripts": { "build": "tsc -p .", "typecheck": "tsc --noEmit -p .", "test": "vitest run" },
+  "devDependencies": { "@docwright/tsconfig": "workspace:*", "jsdom": "27.0.0", "typescript": "5.9.3", "vitest": "4.1.12" }
+}

@@ -1,0 +1,58 @@
+# Local development and evaluation. Not a production deployment.
+x-backend: &backend
+  build: { context: ., dockerfile: infra/docker/backend.Dockerfile }
+  environment:
+    APP_ENV: development
+    APP_URL: http://localhost:3000
+    API_URL: http://localhost:8080
+    DATABASE_URL: postgres://docwright:docwright@postgres:5432/docwright?sslmode=disable
+    REDIS_URL: redis://redis:6379
+    ENCRYPTION_KEY: ${ENCRYPTION_KEY:?run - echo ENCRYPTION_KEY=$$(openssl rand -base64 32) >> .env}
+    STORAGE_DRIVER: local
+    STORAGE_DIR: /data
+    EMAIL_PROVIDER: smtp
+    SMTP_ADDR: mailpit:1025
+    EMAIL_FROM: Docwright <no-reply@docwright.local>
+    CLAMAV_ADDR: ${CLAMAV_ADDR:-}
+    PAYSTACK_SECRET_KEY: ${PAYSTACK_SECRET_KEY:-}
+    FLUTTERWAVE_SECRET_KEY: ${FLUTTERWAVE_SECRET_KEY:-}
+    FLUTTERWAVE_WEBHOOK_SECRET: ${FLUTTERWAVE_WEBHOOK_SECRET:-}
+  volumes: ["files:/data"]
+  restart: unless-stopped
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: docwright, POSTGRES_PASSWORD: docwright, POSTGRES_DB: docwright }
+    volumes: ["pg:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U docwright"], interval: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:8025:8025"]
+  clamav:
+    image: clamav/clamav:stable
+    profiles: ["scan"]
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8080:8080"]
+  worker:
+    <<: *backend
+    command: ["/usr/local/bin/worker"]
+  scheduler:
+    <<: *backend
+    command: ["/usr/local/bin/scheduler"]
+  web:
+    build:
+      context: .
+      dockerfile: infra/docker/web.Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "http://localhost:8080" }
+    environment: { API_INTERNAL_URL: "http://api:8080" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+
+volumes: { pg: {}, files: {} }

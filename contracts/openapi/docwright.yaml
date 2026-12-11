@@ -1,0 +1,2706 @@
+openapi: 3.1.0
+info:
+  title: Docwright API
+  version: 1.0.0
+  description: Errors use RFC 9457 Problem Details. POSTs that create things accept an Idempotency-Key header.
+servers:
+- url: http://localhost:8080/v1
+- url: https://api.docwright.com/v1
+paths:
+  /auth/register:
+    post:
+      summary: Create an account
+      operationId: post_auth_register
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - email
+              - password
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                password:
+                  type: string
+  /auth/login:
+    post:
+      summary: Sign in
+      operationId: post_auth_login
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - csrf_token
+                properties:
+                  csrf_token:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                code:
+                  type: string
+  /auth/verify-email:
+    post:
+      summary: Confirm an email address
+      operationId: post_auth_verify_email
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+  /auth/forgot-password:
+    post:
+      summary: Request a reset link
+      operationId: post_auth_forgot_password
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              properties:
+                email:
+                  type: string
+  /auth/reset-password:
+    post:
+      summary: Set a new password
+      operationId: post_auth_reset_password
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              - password
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+  /auth/logout:
+    post:
+      summary: Sign out
+      operationId: post_auth_logout
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /auth/logout-all:
+    post:
+      summary: Sign out everywhere
+      operationId: post_auth_logout_all
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /auth/resend-verification:
+    post:
+      summary: Resend the confirmation email
+      operationId: post_auth_resend_verification
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /auth/mfa/setup:
+    post:
+      summary: Start TOTP enrolment
+      operationId: post_auth_mfa_setup
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - secret
+                - uri
+                properties:
+                  secret:
+                    type: string
+                  uri:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /auth/mfa/enable:
+    post:
+      summary: Finish TOTP enrolment
+      operationId: post_auth_mfa_enable
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - recovery_codes
+                properties:
+                  recovery_codes:
+                    type: array
+                    items:
+                      type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - code
+              properties:
+                code:
+                  type: string
+  /auth/mfa/disable:
+    post:
+      summary: Turn TOTP off
+      operationId: post_auth_mfa_disable
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - password
+              properties:
+                password:
+                  type: string
+  /users/me:
+    get:
+      summary: Current user
+      operationId: get_users_me
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+    patch:
+      summary: Update profile
+      operationId: patch_users_me
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  /users/me/sessions:
+    get:
+      summary: Active sessions
+      operationId: get_users_me_sessions
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - ip
+                      - user_agent
+                      - created_at
+                      - current
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        ip:
+                          type: string
+                        user_agent:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+                        current:
+                          type: boolean
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /users/me/sessions/{id}:
+    delete:
+      summary: Revoke a session
+      operationId: delete_users_me_sessions_id_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      security:
+      - session: []
+  /users/me/logins:
+    get:
+      summary: Login history
+      operationId: get_users_me_logins
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - success
+                      - ip
+                      - user_agent
+                      - created_at
+                      properties:
+                        success:
+                          type: boolean
+                        ip:
+                          type: string
+                        user_agent:
+                          type: string
+                        created_at:
+                          type: string
+                          format: date-time
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+  /organizations:
+    get:
+      summary: My organizations
+      operationId: get_organizations
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Organization'
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+    post:
+      summary: Create an organization
+      operationId: post_organizations
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Organization'
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              properties:
+                name:
+                  type: string
+  /invitations/accept:
+    post:
+      summary: Accept an invitation
+      operationId: post_invitations_accept
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - organization_id
+                properties:
+                  organization_id:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - token
+              properties:
+                token:
+                  type: string
+  /organization:
+    get:
+      summary: Organization settings
+      operationId: get_organization
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - plan
+                - name
+                - brand_color
+                - allowed_embed_origins
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  plan:
+                    type: string
+                  name:
+                    type: string
+                  brand_color:
+                    type: string
+                  allowed_embed_origins:
+                    type: array
+                    items:
+                      type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    patch:
+      summary: Update settings
+      operationId: patch_organization
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - brand_color
+              - allowed_embed_origins
+              properties:
+                name:
+                  type: string
+                brand_color:
+                  type: string
+                allowed_embed_origins:
+                  type: array
+                  items:
+                    type: string
+  /organization/members:
+    get:
+      summary: Members and invitations
+      operationId: get_organization_members
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - invitations
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - user_id
+                      - name
+                      - email
+                      - role
+                      properties:
+                        user_id:
+                          type: string
+                          format: uuid
+                        name:
+                          type: string
+                        email:
+                          type: string
+                        role:
+                          type: string
+                  invitations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - id
+                      - email
+                      - role
+                      - expires_at
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                        email:
+                          type: string
+                        role:
+                          type: string
+                        expires_at:
+                          type: string
+                          format: date-time
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /organization/members/{userID}:
+    patch:
+      summary: Change a role
+      operationId: patch_organization_members_userID_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: userID
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - role
+              properties:
+                role:
+                  type: string
+    delete:
+      summary: Remove a member
+      operationId: delete_organization_members_userID_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: userID
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /organization/invitations:
+    post:
+      summary: Invite by email
+      operationId: post_organization_invitations
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              - role
+              properties:
+                email:
+                  type: string
+                role:
+                  type: string
+  /organization/transfer-ownership:
+    post:
+      summary: Transfer ownership
+      operationId: post_organization_transfer_ownership
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - user_id
+              properties:
+                user_id:
+                  type: string
+                  format: uuid
+  /documents:
+    get:
+      summary: List documents
+      operationId: get_documents
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - next_cursor
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/DocumentListItem'
+                  next_cursor:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: q
+        in: query
+        schema:
+          type: string
+      - name: status
+        in: query
+        schema:
+          type: string
+      - name: folder
+        in: query
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    post:
+      summary: Create a document
+      operationId: post_documents
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - title
+              properties:
+                title:
+                  type: string
+                folder:
+                  type: string
+  /documents/stats:
+    get:
+      summary: Counts by status
+      operationId: get_documents_stats
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - by_status
+                - expiring_soon
+                - average_completion_seconds
+                properties:
+                  by_status:
+                    type: object
+                    additionalProperties:
+                      type: integer
+                  expiring_soon:
+                    type: integer
+                  average_completion_seconds:
+                    type:
+                    - number
+                    - 'null'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}:
+    get:
+      summary: Get a document
+      operationId: get_documents_id_
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    patch:
+      summary: Update metadata
+      operationId: patch_documents_id_
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                title:
+                  type: string
+                message:
+                  type: string
+                folder:
+                  type: string
+                expires_at:
+                  type: string
+                  format: date-time
+                reminder_days:
+                  type: integer
+    delete:
+      summary: Delete a draft or archive a closed document
+      operationId: delete_documents_id_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/upload-url:
+    post:
+      summary: Short-lived upload URL
+      operationId: post_documents_id_upload_url
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - url
+                - method
+                - headers
+                - max_bytes
+                properties:
+                  url:
+                    type: string
+                  method:
+                    type: string
+                  headers:
+                    type: object
+                    additionalProperties:
+                      type: string
+                  max_bytes:
+                    type: integer
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/confirm-upload:
+    post:
+      summary: Confirm and process the upload
+      operationId: post_documents_id_confirm_upload
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/recipients:
+    put:
+      summary: Replace recipients
+      operationId: put_documents_id_recipients
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - recipients
+              properties:
+                recipients:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/RecipientInput'
+  /documents/{id}/fields:
+    put:
+      summary: Replace signing fields
+      operationId: put_documents_id_fields
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - fields
+              properties:
+                fields:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Field'
+  /documents/{id}/send:
+    post:
+      summary: Send for signing
+      operationId: post_documents_id_send
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/void:
+    post:
+      summary: Void
+      operationId: post_documents_id_void
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentDetail'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+  /documents/{id}/resend:
+    post:
+      summary: Resend invitations
+      operationId: post_documents_id_resend
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/duplicate:
+    post:
+      summary: Copy the file into a new document
+      operationId: post_documents_id_duplicate
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/download:
+    get:
+      summary: Short-lived download URL
+      operationId: get_documents_id_download
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - url
+                properties:
+                  url:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - name: kind
+        in: query
+        schema:
+          type: string
+      - name: inline
+        in: query
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /documents/{id}/audit:
+    get:
+      summary: Audit trail
+      operationId: get_documents_id_audit
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - chain_intact
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/AuditEvent'
+                  chain_intact:
+                    type: boolean
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /templates:
+    get:
+      summary: List templates
+      operationId: get_templates
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Template'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    post:
+      summary: Save a document as a template
+      operationId: post_templates
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - document_id
+              properties:
+                name:
+                  type: string
+                document_id:
+                  type: string
+                  format: uuid
+  /templates/{id}/use:
+    post:
+      summary: New document from template
+      operationId: post_templates_id_use
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - recipients
+              properties:
+                title:
+                  type: string
+                recipients:
+                  type: array
+                  items:
+                    type: object
+                    required:
+                    - name
+                    - email
+                    properties:
+                      name:
+                        type: string
+                      email:
+                        type: string
+  /templates/{id}:
+    delete:
+      summary: Delete a template
+      operationId: delete_templates_id_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /embedded-sessions:
+    post:
+      summary: Create an embedded signing session
+      operationId: post_embedded_sessions
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - session_token
+                - url
+                - expires_at
+                properties:
+                  session_token:
+                    type: string
+                  url:
+                    type: string
+                  expires_at:
+                    type: string
+                    format: date-time
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - document_id
+              - recipient_id
+              - origin
+              properties:
+                document_id:
+                  type: string
+                  format: uuid
+                recipient_id:
+                  type: string
+                  format: uuid
+                origin:
+                  type: string
+  /signing/link/{token}:
+    get:
+      summary: Describe a signing link
+      operationId: get_signing_link_token_
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - title
+                - organization
+                - brand_color
+                - status
+                - email
+                - embedded
+                - origin
+                - requires_access_code
+                properties:
+                  title:
+                    type: string
+                  organization:
+                    type: string
+                  brand_color:
+                    type: string
+                  status:
+                    type: string
+                  email:
+                    type: string
+                  embedded:
+                    type: boolean
+                  origin:
+                    type: string
+                  requires_access_code:
+                    type: boolean
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      security: []
+  /signing/link/{token}/code:
+    post:
+      summary: Email a one-time code
+      operationId: post_signing_link_token_code
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      security: []
+  /signing/link/{token}/verify:
+    post:
+      summary: Verify and open a signing session
+      operationId: post_signing_link_token_verify
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - session_token
+                properties:
+                  session_token:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: token
+        in: path
+        required: true
+        schema:
+          type: string
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                code:
+                  type: string
+                access_code:
+                  type: string
+  /signing/session:
+    get:
+      summary: What this recipient may see
+      operationId: get_signing_session
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SigningSession'
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - signer: []
+  /signing/session/sign:
+    post:
+      summary: Sign or approve
+      operationId: post_signing_session_sign
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - signer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - consent
+              properties:
+                values:
+                  type: object
+                  additionalProperties:
+                    type: string
+                signature_png:
+                  type: string
+                initials_png:
+                  type: string
+                signature_method:
+                  type: string
+                consent:
+                  type: boolean
+  /signing/session/decline:
+    post:
+      summary: Decline
+      operationId: post_signing_session_decline
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      security:
+      - signer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - reason
+              properties:
+                reason:
+                  type: string
+  /verification/check:
+    post:
+      summary: Public integrity check
+      operationId: post_verification_check
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VerificationResult'
+        default:
+          $ref: '#/components/responses/Problem'
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: []
+              properties:
+                verification_id:
+                  type: string
+                sha256:
+                  type: string
+  /api-keys:
+    get:
+      summary: List API keys
+      operationId: get_api_keys
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ApiKey'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    post:
+      summary: Create an API key
+      operationId: post_api_keys
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - secret
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  secret:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - name
+              - livemode
+              - scopes
+              properties:
+                name:
+                  type: string
+                livemode:
+                  type: boolean
+                scopes:
+                  type: array
+                  items:
+                    type: string
+                expires_at:
+                  type: string
+                  format: date-time
+  /api-keys/{id}:
+    delete:
+      summary: Revoke a key
+      operationId: delete_api_keys_id_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhooks:
+    get:
+      summary: List endpoints
+      operationId: get_webhooks
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                - event_types
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WebhookEndpoint'
+                  event_types:
+                    type: array
+                    items:
+                      type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+    post:
+      summary: Add an endpoint
+      operationId: post_webhooks
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - secret
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                  secret:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - url
+              - events
+              properties:
+                url:
+                  type: string
+                events:
+                  type: array
+                  items:
+                    type: string
+                livemode:
+                  type: boolean
+  /webhooks/{id}:
+    delete:
+      summary: Remove an endpoint
+      operationId: delete_webhooks_id_
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhooks/{id}/rotate-secret:
+    post:
+      summary: Rotate the signing secret
+      operationId: post_webhooks_id_rotate_secret
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - secret
+                properties:
+                  secret:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhooks/{id}/test:
+    post:
+      summary: Send a ping
+      operationId: post_webhooks_id_test
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhooks/{id}/deliveries:
+    get:
+      summary: Delivery history
+      operationId: get_webhooks_id_deliveries
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - data
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Delivery'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhook-deliveries/{id}/retry:
+    post:
+      summary: Retry a delivery
+      operationId: post_webhook_deliveries_id_retry
+      responses:
+        '202':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /billing/subscription:
+    get:
+      summary: Plan, usage and payments
+      operationId: get_billing_subscription
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Billing'
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /billing/checkout:
+    post:
+      summary: Start a checkout
+      operationId: post_billing_checkout
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - checkout_url
+                - reference
+                properties:
+                  checkout_url:
+                    type: string
+                  reference:
+                    type: string
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - plan
+              - interval
+              - currency
+              - provider
+              properties:
+                plan:
+                  type: string
+                interval:
+                  type: string
+                currency:
+                  type: string
+                provider:
+                  type: string
+  /billing/transactions/{reference}/refresh:
+    post:
+      summary: Re-verify a payment
+      operationId: post_billing_transactions_reference_refresh
+      responses:
+        '204':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: reference
+        in: path
+        required: true
+        schema:
+          type: string
+      - $ref: '#/components/parameters/Organization'
+      security:
+      - apiKey: []
+      - session: []
+  /webhook-providers/{provider}:
+    post:
+      summary: Payment provider callback
+      operationId: post_webhook_providers_provider_
+      responses:
+        '200':
+          description: Success
+        default:
+          $ref: '#/components/responses/Problem'
+      parameters:
+      - name: provider
+        in: path
+        required: true
+        schema:
+          type: string
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+components:
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      - instance
+      - code
+      - request_id
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+        request_id:
+          type: string
+    User:
+      type: object
+      required:
+      - id
+      - email
+      - name
+      - email_verified
+      - mfa_enabled
+      - csrf_token
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        name:
+          type: string
+        email_verified:
+          type: boolean
+        mfa_enabled:
+          type: boolean
+        csrf_token:
+          type: string
+    Organization:
+      type: object
+      required:
+      - id
+      - name
+      - role
+      - plan
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        role:
+          type: string
+        plan:
+          type: string
+    Page:
+      type: object
+      required:
+      - width
+      - height
+      properties:
+        width:
+          type: number
+        height:
+          type: number
+    Recipient:
+      type: object
+      required:
+      - id
+      - name
+      - email
+      - role
+      - signing_order
+      - required
+      - status
+      - has_access_code
+      - decline_reason
+      - completed_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum:
+          - signer
+          - approver
+          - cc
+        signing_order:
+          type: integer
+        required:
+          type: boolean
+        status:
+          type: string
+          enum:
+          - pending
+          - notified
+          - viewed
+          - completed
+          - declined
+        has_access_code:
+          type: boolean
+        decline_reason:
+          type:
+          - string
+          - 'null'
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+    RecipientInput:
+      type: object
+      required:
+      - name
+      - email
+      - role
+      - signing_order
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+        signing_order:
+          type: integer
+        required:
+          type: boolean
+        access_code:
+          type: string
+    Field:
+      type: object
+      required:
+      - id
+      - recipient_id
+      - type
+      - page
+      - x
+      - y
+      - w
+      - h
+      - required
+      properties:
+        id:
+          type: string
+          format: uuid
+        recipient_id:
+          type: string
+          format: uuid
+        type:
+          type: string
+          enum:
+          - signature
+          - initials
+          - name
+          - email
+          - date_signed
+          - text
+          - multiline
+          - checkbox
+          - radio
+          - dropdown
+          - company
+          - job_title
+          - address
+          - readonly
+        label:
+          type: string
+        page:
+          type: integer
+        x:
+          type: number
+        y:
+          type: number
+        w:
+          type: number
+        h:
+          type: number
+        required:
+          type: boolean
+        options:
+          type: array
+          items:
+            type: string
+        value:
+          type:
+          - string
+          - 'null'
+    Document:
+      type: object
+      required:
+      - id
+      - organization_id
+      - livemode
+      - title
+      - message
+      - folder
+      - status
+      - original_sha256
+      - completed_sha256
+      - size_bytes
+      - pages
+      - failure_reason
+      - verification_id
+      - expires_at
+      - reminder_days
+      - sent_at
+      - completed_at
+      - created_at
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        organization_id:
+          type: string
+          format: uuid
+        livemode:
+          type: boolean
+        title:
+          type: string
+        message:
+          type: string
+        folder:
+          type: string
+        status:
+          type: string
+          enum:
+          - draft
+          - upload_pending
+          - processing
+          - ready
+          - sent
+          - partially_signed
+          - completed
+          - declined
+          - voided
+          - expired
+          - failed
+          - archived
+        original_sha256:
+          type:
+          - string
+          - 'null'
+        completed_sha256:
+          type:
+          - string
+          - 'null'
+        size_bytes:
+          type: integer
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+        failure_reason:
+          type:
+          - string
+          - 'null'
+        verification_id:
+          type:
+          - string
+          - 'null'
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reminder_days:
+          type: integer
+        sent_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        completed_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    DocumentListItem:
+      allOf:
+      - $ref: '#/components/schemas/Document'
+      - type: object
+        required:
+        - recipients
+        properties:
+          recipients:
+            type: array
+            items:
+              $ref: '#/components/schemas/Recipient'
+    DocumentDetail:
+      allOf:
+      - $ref: '#/components/schemas/Document'
+      - type: object
+        required:
+        - recipients
+        - fields
+        properties:
+          recipients:
+            type: array
+            items:
+              $ref: '#/components/schemas/Recipient'
+          fields:
+            type: array
+            items:
+              $ref: '#/components/schemas/Field'
+    AuditEvent:
+      type: object
+      required:
+      - id
+      - seq
+      - action
+      - actor_type
+      - actor_label
+      - ip
+      - created_at
+      - hash
+      - prev_hash
+      - metadata
+      properties:
+        id:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+        action:
+          type: string
+        actor_type:
+          type: string
+        actor_label:
+          type: string
+        ip:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        hash:
+          type: string
+        prev_hash:
+          type: string
+        metadata:
+          type: object
+          additionalProperties: true
+    VerificationResult:
+      type: object
+      required:
+      - found
+      - audit_chain_intact
+      - test_mode
+      properties:
+        found:
+          type: boolean
+        status:
+          type: string
+        verification_id:
+          type: string
+        sent_by:
+          type: string
+        completed_at:
+          type: string
+          format: date-time
+        completed_sha256:
+          type: string
+        file_match:
+          type: string
+          enum:
+          - signed
+          - certificate
+          - original
+          - none
+        audit_chain_intact:
+          type: boolean
+        test_mode:
+          type: boolean
+        signers:
+          type: array
+          items:
+            type: object
+            required:
+            - name
+            - role
+            - completed_at
+            properties:
+              name:
+                type: string
+              role:
+                type: string
+              completed_at:
+                type:
+                - string
+                - 'null'
+                format: date-time
+    SigningSession:
+      type: object
+      required:
+      - document
+      - organization
+      - brand_color
+      - consent_text
+      - fields
+      - recipient
+      properties:
+        document:
+          type: object
+          required:
+          - title
+          - message
+          - status
+          - pages
+          - expires_at
+          - verification_id
+          properties:
+            title:
+              type: string
+            message:
+              type: string
+            status:
+              type: string
+            pages:
+              type: array
+              items:
+                $ref: '#/components/schemas/Page'
+            expires_at:
+              type:
+              - string
+              - 'null'
+              format: date-time
+            verification_id:
+              type:
+              - string
+              - 'null'
+        organization:
+          type: string
+        brand_color:
+          type: string
+        consent_text:
+          type: string
+        fields:
+          type: array
+          items:
+            $ref: '#/components/schemas/Field'
+        recipient:
+          type: object
+          required:
+          - id
+          - name
+          - email
+          - role
+          - status
+          properties:
+            id:
+              type: string
+              format: uuid
+            name:
+              type: string
+            email:
+              type: string
+            role:
+              type: string
+            status:
+              type: string
+        file_url:
+          type: string
+        download_url:
+          type: string
+        certificate_url:
+          type: string
+    Template:
+      type: object
+      required:
+      - id
+      - name
+      - pages
+      - roles
+      - fields
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        pages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Page'
+        roles:
+          type: array
+          items:
+            type: object
+            required:
+            - label
+            - role
+            - signing_order
+            properties:
+              label:
+                type: string
+              role:
+                type: string
+              signing_order:
+                type: integer
+        fields:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+        created_at:
+          type: string
+          format: date-time
+    ApiKey:
+      type: object
+      required:
+      - id
+      - name
+      - prefix
+      - livemode
+      - scopes
+      - expires_at
+      - last_used_at
+      - created_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        prefix:
+          type: string
+        livemode:
+          type: boolean
+        scopes:
+          type: array
+          items:
+            type: string
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        last_used_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+    WebhookEndpoint:
+      type: object
+      required:
+      - id
+      - url
+      - events
+      - livemode
+      - created_at
+      - failed_deliveries
+      properties:
+        id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        events:
+          type: array
+          items:
+            type: string
+        livemode:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        failed_deliveries:
+          type: integer
+    Delivery:
+      type: object
+      required:
+      - id
+      - type
+      - status
+      - attempts
+      - response_code
+      - error
+      - updated_at
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          type: string
+        status:
+          type: string
+        attempts:
+          type: integer
+        response_code:
+          type:
+          - integer
+          - 'null'
+        error:
+          type:
+          - string
+          - 'null'
+        updated_at:
+          type: string
+          format: date-time
+    Billing:
+      type: object
+      required:
+      - plan
+      - expires_at
+      - sends_this_month
+      - send_limit
+      - plans
+      - providers
+      - transactions
+      properties:
+        plan:
+          type: string
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        sends_this_month:
+          type: integer
+        send_limit:
+          type: integer
+        plans:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - name
+            - monthly_sends
+            - monthly_prices
+            properties:
+              id:
+                type: string
+              name:
+                type: string
+              monthly_sends:
+                type: integer
+              monthly_prices:
+                type: object
+                additionalProperties:
+                  type: integer
+        providers:
+          type: array
+          items:
+            type: object
+            required:
+            - id
+            - currencies
+            properties:
+              id:
+                type: string
+              currencies:
+                type: array
+                items:
+                  type: string
+        transactions:
+          type: array
+          items:
+            type: object
+            required:
+            - reference
+            - provider
+            - plan
+            - interval
+            - amount_minor
+            - currency
+            - status
+            - created_at
+            properties:
+              reference:
+                type: string
+              provider:
+                type: string
+              plan:
+                type: string
+              interval:
+                type: string
+              amount_minor:
+                type: integer
+              currency:
+                type: string
+              status:
+                type: string
+              created_at:
+                type: string
+                format: date-time
+  parameters:
+    Organization:
+      name: X-Organization-ID
+      in: header
+      required: false
+      description: Required with session authentication; API keys imply it.
+      schema:
+        type: string
+        format: uuid
+  responses:
+    Problem:
+      description: Error
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  securitySchemes:
+    apiKey:
+      type: http
+      scheme: bearer
+      description: dw_test_... or dw_live_...
+    session:
+      type: apiKey
+      in: cookie
+      name: dw_session
+      description: Writes also need X-CSRF-Token.
+    signer:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Signer <session token>

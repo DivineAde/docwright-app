@@ -1,0 +1,14 @@
+{
+  "name": "docwright",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "generate": "pnpm --filter @docwright/api-client generate"
+  },
+  "devDependencies": { "turbo": "2.11.14", "typescript": "5.9.3" }
+}

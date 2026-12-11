@@ -1,0 +1,9 @@
+{
+  "name": "@docwright/react", "version": "1.0.0", "type": "module",
+  "main": "./dist/index.js", "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": { "build": "tsc -p .", "typecheck": "tsc --noEmit -p ." },
+  "dependencies": { "@docwright/signing-sdk": "workspace:*" },
+  "peerDependencies": { "react": ">=18" },
+  "devDependencies": { "@docwright/tsconfig": "workspace:*", "@types/react": "19.2.2", "react": "19.2.1", "typescript": "5.9.3" }
+}

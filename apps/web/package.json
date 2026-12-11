@@ -1,0 +1,18 @@
+{
+  "name": "@docwright/web", "version": "0.1.0", "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-pdf-assets.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/copy-pdf-assets.mjs",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1", "@docwright/api-client": "workspace:*", "@docwright/design-tokens": "workspace:*", "@docwright/ui": "workspace:*",
+    "@fontsource-variable/geist": "5.2.8", "@fontsource-variable/geist-mono": "5.2.7", "@fontsource-variable/newsreader": "5.2.10", "@fontsource/caveat": "5.2.8",
+    "@hookform/resolvers": "5.2.2", "@tanstack/react-query": "5.90.12", "lucide-react": "0.555.0", "next": "16.5.1", "pdfjs-dist": "5.4.449",
+    "react": "19.2.1", "react-dom": "19.2.1", "react-hook-form": "7.68.0", "zod": "4.6.7", "zustand": "5.0.9"
+  },
+  "devDependencies": { "@docwright/tsconfig": "workspace:*", "@tailwindcss/postcss": "4.1.17", "@types/node": "22.19.2", "@types/react": "19.2.2", "@types/react-dom": "19.2.2", "tailwindcss": "4.1.17", "typescript": "5.9.3" }
+}

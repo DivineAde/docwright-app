@@ -1,0 +1,8 @@
+{
+  "name": "@docwright/ui", "version": "0.0.0", "private": true,
+  "exports": { ".": "./src/index.tsx", "./classes": "./src/classes.ts" },
+  "scripts": { "typecheck": "tsc --noEmit -p ." },
+  "dependencies": { "@radix-ui/react-dialog": "1.1.15" },
+  "peerDependencies": { "react": "^19.0.0" },
+  "devDependencies": { "@docwright/tsconfig": "workspace:*", "@types/react": "19.2.2", "react": "19.2.1", "typescript": "5.9.3" }
+}

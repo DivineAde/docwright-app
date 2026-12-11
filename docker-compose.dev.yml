@@ -1,0 +1,8 @@
+# Just the database, for `pnpm dev` when you have no local PostgreSQL.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: docwright, POSTGRES_PASSWORD: docwright, POSTGRES_DB: docwright }
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["pgdev:/var/lib/postgresql/data"]
+volumes: { pgdev: {} }
