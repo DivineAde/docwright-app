@@ -1,10 +1,11 @@
 "use client";
 import type { AuditEvent, DocDetail } from "@docwright/api-client";
-import { Alert, Button, Confirm, Dialog, Loading, Status, TextField, toast } from "@docwright/ui";
+import { Alert, Avatar, Badge, Button, Confirm, Dialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Loading, Status, TextField, toast } from "@docwright/ui";
+import { Ban, ChevronLeft, Copy, Download, FileCheck2, LayoutTemplate, MoreHorizontal, RotateCw, Send, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { FieldEditor } from "@/components/field-editor";
 import { PdfView } from "@/components/pdf-view";
 import { RecipientsForm } from "@/components/recipients";
@@ -65,19 +66,29 @@ export default function DocumentPage() {
     if (ask === "template") await run("template", () => api("POST", "/templates", { body: { name: input, document_id: id } }), "Template saved");
   }
 
+  const menu: { label: string; icon: ReactNode; run: () => void; danger?: boolean }[] = [];
+  if (write && open) menu.push({ label: "Resend invitations", icon: <RotateCw />, run: () => run("resend", () => api("POST", `/documents/${id}/resend`), "Invitations resent") });
+  if (done) menu.push({ label: "Download certificate", icon: <FileCheck2 />, run: () => download("certificate") });
+  if (d.original_sha256 && can(org.role, "owner admin manager") && d.recipients.length > 0) menu.push({ label: "Save as template", icon: <LayoutTemplate />, run: () => { setInput(d.title); setAsk("template"); } });
+  if (write && d.original_sha256 && !open) menu.push({ label: "Duplicate", icon: <Copy />, run: () => run("copy", async () => router.push(`/app/documents/${(await api<{ id: string }>("POST", `/documents/${id}/duplicate`)).id}`)) });
+  if (write && open) menu.push({ label: "Void", icon: <Ban />, danger: true, run: () => { setInput(""); setAsk("void"); } });
+  if (write && !open && d.status !== "processing" && d.status !== "archived") menu.push({ label: d.sent_at ? "Archive" : "Delete", icon: <Trash2 />, danger: true, run: () => setAsk("delete") });
+
   return (
     <>
-      <p className="mb-2 text-sm"><Link className="text-pen underline" href="/app/documents">All documents</Link></p>
+      <Link className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-ink-soft hover:text-ink" href="/app/documents"><ChevronLeft className="size-4" /> All documents</Link>
       <PageHeader title={d.title}>
         <Status value={d.status} />
-        {write && d.status === "ready" && <Button variant="primary" busy={busy === "send"} onClick={() => run("send", async () => { await pendingSave.flush(); await api("POST", `/documents/${id}/send`); }, "Sent for signing")}>Send for signing</Button>}
-        {write && open && <Button busy={busy === "resend"} onClick={() => run("resend", () => api("POST", `/documents/${id}/resend`), "Invitations resent")}>Resend invitations</Button>}
-        {write && open && <Button variant="danger" onClick={() => { setInput(""); setAsk("void"); }}>Void</Button>}
-        {done && <Button variant="primary" onClick={() => download("completed")}>Download signed PDF</Button>}
-        {done && <Button onClick={() => download("certificate")}>Download certificate</Button>}
-        {d.original_sha256 && can(org.role, "owner admin manager") && d.recipients.length > 0 && <Button onClick={() => { setInput(d.title); setAsk("template"); }}>Save as template</Button>}
-        {write && d.original_sha256 && !open && <Button busy={busy === "copy"} onClick={() => run("copy", async () => router.push(`/app/documents/${(await api<{ id: string }>("POST", `/documents/${id}/duplicate`)).id}`))}>Duplicate</Button>}
-        {write && !open && d.status !== "processing" && d.status !== "archived" && <Button variant="ghost" onClick={() => setAsk("delete")}>{d.sent_at ? "Archive" : "Delete"}</Button>}
+        {write && d.status === "ready" && <Button variant="primary" busy={busy === "send"} onClick={() => run("send", async () => { await pendingSave.flush(); await api("POST", `/documents/${id}/send`); }, "Sent for signing")}><Send /> Send for signing</Button>}
+        {done && <Button variant="primary" onClick={() => download("completed")}><Download /> Download signed PDF</Button>}
+        {menu.length > 0 && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button size="icon" aria-label="More actions"><MoreHorizontal /></Button></DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {menu.map((m, i) => <DropdownMenuItem key={m.label} danger={m.danger} onSelect={m.run}>{m.icon} {m.label}</DropdownMenuItem>)}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
       </PageHeader>
       <div className="space-y-4">
         {error && <Alert>{error}</Alert>}
@@ -96,39 +107,44 @@ export default function DocumentPage() {
           <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">
             <div className="min-w-0">{preview.data ? <PdfView url={preview.data.url} /> : preview.error ? <Alert onRetry={() => preview.refetch()}>{message(preview.error)}</Alert> : d.original_sha256 ? <Loading /> : null}</div>
             <div className="space-y-4">
-              <section className="rounded-lg bg-paper p-4 text-sm">
-                <h2 className="mb-2 font-semibold">Recipients</h2>
+              <section className="rounded-3xl border border-line bg-surface p-6 shadow-lift text-sm">
+                <h2 className="display mb-4 text-lg font-semibold">Recipients</h2>
                 <ol className="space-y-3">
                   {d.recipients.map((r) => (
-                    <li key={r.id}>
-                      <p className="font-medium">{r.signing_order}. {r.name}</p>
-                      <p className="truncate text-ink-soft">{r.email}</p>
-                      <p>{r.role === "cc" ? "Gets a copy" : <Status value={r.status} />}</p>
-                      {r.decline_reason && <p className="text-alert">“{r.decline_reason}”</p>}
+                    <li key={r.id} className="flex items-start gap-3">
+                      <Avatar name={r.name || r.email} className="mt-0.5" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-medium">{r.name} <span className="font-normal text-ink-soft">step {r.signing_order}</span></span>
+                        <span className="block truncate text-ink-soft">{r.email}</span>
+                        <span className="mt-1.5 block">{r.role === "cc" ? <Badge>Gets a copy</Badge> : <Status value={r.status} />}</span>
+                        {r.decline_reason && <span className="mt-1 block text-danger">“{r.decline_reason}”</span>}
+                      </span>
                     </li>
                   ))}
                 </ol>
               </section>
               {d.verification_id && (
-                <section className="rounded-lg bg-paper p-4 text-sm">
-                  <h2 className="font-semibold">Verification ID</h2>
+                <section className="rounded-3xl border border-line bg-surface p-6 shadow-lift text-sm">
+                  <h2 className="display mb-2 text-lg font-semibold">Verification ID</h2>
                   <p className="break-all font-mono text-xs">{d.verification_id}</p>
-                  <Link className="text-pen underline" href={`/verify?id=${d.verification_id}`}>Open public verification</Link>
+                  <Link className="text-leaf underline" href={`/verify?id=${d.verification_id}`}>Open public verification</Link>
                 </section>
               )}
             </div>
           </div>
         )}
 
-        <section className="rounded-lg bg-paper p-4">
-          <h2 className="font-semibold">Activity</h2>
-          {trail.data && <p className={`mb-3 text-sm ${trail.data.chain_intact ? "text-sealed" : "text-alert"}`}>{trail.data.chain_intact ? "Audit chain verified" : "Audit chain does not verify. Contact support."}</p>}
-          <ol className="space-y-1.5 text-sm">
+        <section className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="display text-lg font-semibold">Activity</h2>
+            {trail.data && <Badge tone={trail.data.chain_intact ? "good" : "bad"}>{trail.data.chain_intact ? "Audit chain verified" : "Audit chain does not verify. Contact support."}</Badge>}
+          </div>
+          <ol className="relative space-y-4 border-l border-line pl-6 text-sm">
             {trail.data?.data.map((e) => (
-              <li key={e.id} className="flex flex-wrap gap-x-3">
-                <time className="w-44 shrink-0 text-ink-soft" dateTime={e.created_at}>{formatDate(e.created_at, true)}</time>
-                <span>{e.action.replace(/[._]/g, " ")}</span>
-                <span className="text-ink-soft">{e.actor_label}</span>
+              <li key={e.id} className="relative">
+                <span aria-hidden className="absolute -left-[1.8rem] top-1.5 size-2.5 rounded-full border-2 border-surface bg-primary" />
+                <span className="block font-medium capitalize">{e.action.replace(/[._]/g, " ")}</span>
+                <span className="block text-ink-soft"><time dateTime={e.created_at}>{formatDate(e.created_at, true)}</time>{e.actor_label ? ` by ${e.actor_label}` : ""}</span>
               </li>
             ))}
           </ol>
@@ -165,7 +181,7 @@ function Options({ doc, onSaved, onError }: { doc: DocDetail; onSaved: () => voi
     }
   }
   return (
-    <details className="rounded-lg bg-paper p-4">
+    <details className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
       <summary className="cursor-pointer font-semibold">Message, expiry and reminders</summary>
       <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-3">
         <div className="sm:col-span-3"><TextField label="Title" required value={title} onChange={(e) => setTitle(e.target.value)} /></div>

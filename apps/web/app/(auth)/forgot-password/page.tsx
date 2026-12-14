@@ -18,12 +18,12 @@ export default function Forgot() {
     }
   }
   return (
-    <AuthCard title="Reset your password" footer={<Link className="text-pen underline" href="/login">Back to sign in</Link>}>
+    <AuthCard redirectIfSignedIn title="Reset your password" subtitle="Enter your email and we will send a reset link if an account exists." footer={<Link className="text-leaf underline" href="/login">Back to sign in</Link>}>
       {state.ok ? <Alert tone="good">{state.ok}</Alert> : (
         <form onSubmit={submit} className="space-y-4">
           {state.error && <Alert>{state.error}</Alert>}
           <TextField label="Email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" variant="primary" busy={state.busy} className="w-full">Send reset link</Button>
+          <Button type="submit" variant="primary" size="lg" busy={state.busy} className="w-full">Send reset link</Button>
         </form>
       )}
     </AuthCard>

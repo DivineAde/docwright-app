@@ -34,9 +34,9 @@ export default function Verify() {
   return (
     <main className="mx-auto max-w-xl px-4 py-10">
       <Brand />
-      <h1 className="mt-8 font-display text-4xl">Check a signed document</h1>
+      <h1 className="mt-8 display text-4xl font-semibold">Check a signed document</h1>
       <p className="mt-2 text-ink-soft">Choose the PDF, enter its verification ID, or both. Your file stays on your device.</p>
-      <form onSubmit={check} className="mt-6 space-y-4 rounded-lg bg-paper p-5">
+      <form onSubmit={check} className="mt-6 space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-lift">
         <label className="block text-sm font-medium">Signed PDF or certificate
           <input type="file" accept="application/pdf" className="mt-1 block text-sm" onChange={(e) => setFile(e.target.files?.[0])} />
         </label>
@@ -47,15 +47,15 @@ export default function Verify() {
         {error && <Alert>{error}</Alert>}
         {result && !result.found && <Alert>No record matches. The ID may be wrong, or the file was changed after signing.</Alert>}
         {result?.found && (
-          <section className={`rounded-lg border-t-4 bg-paper p-5 ${good ? "border-sealed" : "border-alert"}`}>
-            <h2 className={`text-lg font-semibold ${good ? "text-sealed" : "text-alert"}`}>
+          <section className={`rounded-3xl border-2 p-6 ${good ? "border-seal bg-seal-soft" : "border-danger bg-danger-soft"}`}>
+            <h2 className={`text-lg font-semibold ${good ? "text-seal" : "text-danger"}`}>
               {result.file_match === "none" ? "This file does not match the signed record"
                 : result.file_match === "original" ? "This is the unsigned original"
                 : !result.audit_chain_intact ? "The audit record does not verify"
                 : result.status !== "completed" ? `Signing is not complete (${result.status?.replace(/_/g, " ")})`
                 : matched ? "This file is unchanged since completion" : "This document was completed"}
             </h2>
-            {result.test_mode && <p className="mt-1 text-sm text-alert">Test document with no legal effect.</p>}
+            {result.test_mode && <p className="mt-1 text-sm text-danger">Test document with no legal effect.</p>}
             <dl className="mt-3 space-y-2 text-sm">
               <div><dt className="text-ink-soft">Sent by</dt><dd>{result.sent_by}</dd></div>
               {result.completed_at && <div><dt className="text-ink-soft">Completed</dt><dd>{formatDate(result.completed_at, true)}</dd></div>}

@@ -45,7 +45,7 @@ The full requirement is the "Docwright Master Product Specification". This is wh
 - Row-level security
 
 ## Choices that differ from the specification
-Own UI components on Radix Dialog instead of shadcn/ui; Go HTML templates instead of React Email; hand-written pgx instead of sqlc; a small embedded migrator instead of golang-migrate; `log/slog` instead of zerolog.
+Own shadcn-style UI components (Radix, class-variance-authority, Tailwind tokens) in `packages/ui` instead of the shadcn CLI registry; Go HTML templates instead of React Email; hand-written pgx instead of sqlc; a small embedded migrator instead of golang-migrate; `log/slog` instead of zerolog.
 
 ## Legal
 Electronic signature validity depends on jurisdiction and document type. Have counsel review the consent text, certificate, privacy notice and terms before launch.

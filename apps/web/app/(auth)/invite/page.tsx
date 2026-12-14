@@ -35,8 +35,8 @@ export default function Invite() {
         </div>
       ) : (
         <p className="text-sm">
-          <Link className="text-pen underline" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link> or{" "}
-          <Link className="text-pen underline" href="/register">register</Link> with the invited email address, then open the invitation again.
+          <Link className="text-leaf underline" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link> or{" "}
+          <Link className="text-leaf underline" href="/register">register</Link> with the invited email address, then open the invitation again.
         </p>
       )}
     </AuthCard>

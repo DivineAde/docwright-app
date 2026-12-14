@@ -1,6 +1,6 @@
 "use client";
 import type { Billing } from "@docwright/api-client";
-import { Alert, Button, Empty, inputClass, Loading, Status } from "@docwright/ui";
+import { Alert, Button, Empty, inputClass, Loading, Select, Status } from "@docwright/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { PageHeader } from "@/components/shell";
@@ -42,19 +42,17 @@ export default function BillingPage() {
       <PageHeader title="Billing" />
       <div className="space-y-5">
         {error && <Alert>{error}</Alert>}
-        <p className="rounded-lg bg-paper p-4 text-sm">
+        <p className="rounded-3xl bg-primary p-6 text-[15px] text-primary-foreground shadow-lift [&_strong]:capitalize">
           You are on the <strong>{b.plan}</strong> plan{b.expires_at && b.plan !== "free" ? ` until ${formatDate(b.expires_at)}` : ""}.{" "}
           {b.sends_this_month} sent this month{b.send_limit ? ` of ${b.send_limit}` : ""}. Paid plans do not renew automatically.
         </p>
         {!options.length ? <Alert tone="info">No payment provider is set up on this server. Add a Paystack or Flutterwave secret key to sell plans.</Alert> : (
           <div className="flex flex-wrap gap-2">
-            <select aria-label="Billing period" className={`${inputClass} !w-auto`} value={interval} onChange={(e) => setIntervalValue(e.target.value)}><option value="month">Monthly</option><option value="year">Yearly (two months free)</option></select>
-            <select aria-label="Currency and payment provider" className={`${inputClass} !w-auto`} value={picked.id} onChange={(e) => setChoice(e.target.value)}>
-              {options.map((o) => <option key={o.id} value={o.id}>{o.currency} with {o.provider}</option>)}
-            </select>
+            <Select aria-label="Billing period" className="!w-60" value={interval} onValueChange={setIntervalValue} options={[{ value: "month", label: "Monthly" }, { value: "year", label: "Yearly (two months free)" }]} />
+            <Select aria-label="Currency and payment provider" className="!w-64" value={picked.id} onValueChange={setChoice} options={options.map((o) => ({ value: o.id, label: `${o.currency} with ${o.provider}` }))} />
           </div>
         )}
-        <ul className="divide-y divide-rule rounded-lg bg-paper">
+        <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-surface shadow-lift">
           {b.plans.map((p) => {
             const price = picked ? p.monthly_prices[picked.currency] : p.monthly_prices.USD;
             return (
@@ -70,7 +68,7 @@ export default function BillingPage() {
         </ul>
         <h2 className="font-semibold">Payments</h2>
         {!b.transactions.length ? <Empty title="No payments yet" /> : (
-          <ul className="divide-y divide-rule rounded-lg bg-paper text-sm">
+          <ul className="divide-y divide-line rounded-3xl border border-line bg-surface shadow-lift text-sm">
             {b.transactions.map((t) => (
               <li key={t.reference} className="flex flex-wrap justify-between gap-2 px-4 py-2.5">
                 <span>{formatDate(t.created_at)}, {t.plan}</span><span className="tabular-nums">{money(t.amount_minor, t.currency)}</span><Status value={t.status} />

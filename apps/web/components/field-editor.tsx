@@ -1,6 +1,6 @@
 "use client";
 import type { DocDetail, Field, FieldType } from "@docwright/api-client";
-import { Alert, Button, cx, inputClass } from "@docwright/ui";
+import { Alert, Button, Checkbox, cx, inputClass, Select } from "@docwright/ui";
 import { DndContext, PointerSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { Copy, Redo2, Trash2, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
@@ -8,14 +8,14 @@ import { api, message } from "@/lib/api";
 import { FIELD_META, pendingSave, snap, useEditor } from "@/lib/editor-store";
 import { PdfView } from "./pdf-view";
 
-export const RECIPIENT_COLORS = ["#1f3fd1", "#b4306f", "#0f766e", "#9a4d00", "#6d28d9", "#334155"];
+export const RECIPIENT_COLORS = ["#1d3fd8", "#d6336c", "#0b7a5d", "#c26a00", "#7c3aed", "#475569"];
 
 function PaletteItem({ type, onAdd }: { type: FieldType; onAdd: () => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: `new:${type}`, data: { type } });
   return (
     <button ref={setNodeRef} type="button" {...attributes} {...listeners} onClick={onAdd}
       style={transform ? { transform: `translate(${transform.x}px, ${transform.y}px)` } : undefined}
-      className={cx("flag-tab relative cursor-grab touch-none py-1.5 pl-2.5 text-left text-xs font-medium", isDragging && "z-50 shadow-lg")}>
+      className={cx("relative flex cursor-grab touch-none items-center gap-1.5 rounded-xl border border-line bg-canvas px-3 py-2 text-left text-xs font-medium transition-colors hover:border-primary hover:bg-primary/5", isDragging && "z-50 shadow-float")}>
       {FIELD_META[type].label}
     </button>
   );
@@ -60,7 +60,7 @@ function Box({ field, color, who }: { field: Field; color: string; who: string }
   return (
     <div data-field tabIndex={0} role="button" aria-pressed={selected} aria-label={`${FIELD_META[field.type].label} for ${who}, page ${field.page}`}
       onPointerDown={(e) => start(e, "move")} onFocus={() => useEditor.getState().select(field.id)}
-      className={cx("absolute flex cursor-move touch-none items-center overflow-hidden border-2 px-1 text-[11px] font-medium leading-none", selected && "ring-2 ring-flag")}
+      className={cx("absolute flex cursor-move touch-none items-center overflow-hidden border-2 px-1 text-[11px] font-medium leading-none", selected && "ring-2 ring-primary ring-offset-1")}
       style={{ left: `${f.x * 100}%`, top: `${f.y * 100}%`, width: `${f.w * 100}%`, height: `${f.h * 100}%`, borderColor: color, color, background: `${color}1c` }}>
       <span className="truncate">{field.type === "readonly" ? field.value : FIELD_META[field.type].label}{field.required ? "" : " (optional)"}</span>
       <span aria-hidden onPointerDown={(e) => start(e, "resize")} className="absolute bottom-0 right-0 size-3 cursor-se-resize" style={{ background: color }} />
@@ -178,13 +178,11 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
     <DndContext sensors={sensors} onDragEnd={dropped} autoScroll={false}>
       <div className="grid gap-4 xl:grid-cols-[16rem_1fr]">
         <div className="space-y-4">
-          <div className="rounded-lg bg-paper p-4">
+          <div className="rounded-3xl border border-line bg-surface p-5 shadow-lift">
             <label className="mb-1 block text-sm font-medium" htmlFor="assign">Placing fields for</label>
             <div className="flex items-center gap-2">
               <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: color(active) }} />
-              <select id="assign" className={inputClass} value={active} onChange={(e) => setActive(e.target.value)}>
-                {people.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.role})</option>)}
-              </select>
+              <Select id="assign" value={active} onValueChange={setActive} options={people.map((p) => ({ value: p.id, label: `${p.name} (${p.role})` }))} />
             </div>
             <p className="my-3 text-xs text-ink-soft">Drag a field onto the page, or select it to add it to page 1.</p>
             <div className="grid grid-cols-2 gap-1.5">
@@ -192,13 +190,11 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
             </div>
           </div>
           {current && (
-            <div className="space-y-3 rounded-lg bg-paper p-4 text-sm">
+            <div className="space-y-3 rounded-3xl border border-line bg-surface p-5 text-sm shadow-lift">
               <h3 className="font-medium">{FIELD_META[current.type].label}</h3>
-              <label className="block">Filled in by
-                <select className={inputClass} value={current.recipient_id} onChange={(e) => update(current.id, { recipient_id: e.target.value })}>
-                  {people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-                </select>
-              </label>
+              <div className="block space-y-1"><span>Filled in by</span>
+                <Select aria-label="Filled in by" value={current.recipient_id} onValueChange={(v) => update(current.id, { recipient_id: v })} options={people.map((p) => ({ value: p.id, label: p.name }))} />
+              </div>
               <label className="block">Label shown to the signer
                 <input className={inputClass} value={current.label ?? ""} onChange={(e) => update(current.id, { label: e.target.value })} />
               </label>
@@ -213,7 +209,7 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
                     onBlur={() => update(current.id, { options: (current.options ?? []).map((o) => o.trim()).filter(Boolean) })} />
                 </label>
               )}
-              <label className="flex items-center gap-2"><input type="checkbox" checked={current.required} onChange={(e) => update(current.id, { required: e.target.checked })} /> Required</label>
+              <label className="flex items-center gap-2.5"><Checkbox checked={current.required} onCheckedChange={(c) => update(current.id, { required: c === true })} /> Required</label>
               <div className="flex gap-2">
                 <Button onClick={() => duplicate(current.id)}><Copy size={14} aria-hidden /> Duplicate</Button>
                 <Button variant="danger" onClick={() => remove(current.id)}><Trash2 size={14} aria-hidden /> Remove</Button>
@@ -221,7 +217,7 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
             </div>
           )}
           {fields.length > 0 && (
-            <div className="rounded-lg bg-paper p-4 text-sm">
+            <div className="rounded-3xl border border-line bg-surface p-5 text-sm shadow-lift">
               <h3 className="mb-2 font-medium">Placed fields</h3>
               <ul className="max-h-48 space-y-1 overflow-y-auto">
                 {fields.map((f) => (

@@ -31,14 +31,14 @@ export default function Login() {
     }
   });
   return (
-    <AuthCard title="Sign in" footer={<>New here? <Link className="text-pen underline" href="/register">Create an account</Link></>}>
+    <AuthCard redirectIfSignedIn title="Welcome back" subtitle="Sign in to send and track your documents." footer={<>New here? <Link className="text-leaf underline" href="/register">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {error && <Alert>{error}</Alert>}
         <TextField label="Email" type="email" autoComplete="username" error={errors.email?.message} {...register("email")} />
         <TextField label="Password" type="password" autoComplete="current-password" error={errors.password?.message} {...register("password")} />
         {mfa && <TextField label="Verification code" inputMode="numeric" autoComplete="one-time-code" hint="From your authenticator app, or a recovery code." {...register("code")} />}
-        <Button type="submit" variant="primary" busy={isSubmitting} className="w-full">Sign in</Button>
-        <p className="text-sm"><Link className="text-pen underline" href="/forgot-password">Forgot your password?</Link></p>
+        <Button type="submit" variant="primary" size="lg" busy={isSubmitting} className="w-full">Sign in</Button>
+        <p className="text-sm"><Link className="text-leaf underline" href="/forgot-password">Forgot your password?</Link></p>
       </form>
     </AuthCard>
   );

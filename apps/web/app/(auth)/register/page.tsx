@@ -24,7 +24,7 @@ export default function Register() {
     }
   });
   return (
-    <AuthCard title="Create your account" footer={<>Already registered? <Link className="text-pen underline" href="/login">Sign in</Link></>}>
+    <AuthCard redirectIfSignedIn title="Create your account" subtitle="Free for 5 sends a month. No card needed." footer={<>Already registered? <Link className="text-leaf underline" href="/login">Sign in</Link></>}>
       {done ? (
         <Alert tone="good">{done}</Alert>
       ) : (
@@ -33,7 +33,7 @@ export default function Register() {
           <TextField label="Your name" autoComplete="name" error={errors.name?.message} {...register("name")} />
           <TextField label="Work email" type="email" autoComplete="email" error={errors.email?.message} {...register("email")} />
           <TextField label="Password" type="password" autoComplete="new-password" hint="At least 10 characters." error={errors.password?.message} {...register("password")} />
-          <Button type="submit" variant="primary" busy={isSubmitting} className="w-full">Create account</Button>
+          <Button type="submit" variant="primary" size="lg" busy={isSubmitting} className="w-full">Create account</Button>
         </form>
       )}
     </AuthCard>

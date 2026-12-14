@@ -32,7 +32,7 @@ export default function Templates() {
       {list.error ? <Alert onRetry={() => list.refetch()}>{message(list.error)}</Alert> : list.isPending ? <Loading /> : !list.data.data.length ? (
         <Empty title="No templates yet">Prepare a document with recipients and fields, then choose “Save as template”.</Empty>
       ) : (
-        <ul className="divide-y divide-rule rounded-lg bg-paper">
+        <ul className="divide-y divide-line rounded-3xl border border-line bg-surface shadow-lift">
           {list.data.data.map((t) => (
             <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div>

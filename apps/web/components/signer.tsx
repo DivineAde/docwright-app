@@ -1,7 +1,8 @@
 "use client";
 // The recipient experience, used both on /sign and inside the embed frame.
 import { ApiError, type Field, type SigningSession } from "@docwright/api-client";
-import { Alert, Button, buttonClass, cx, Dialog, inputClass, Loading, TextField } from "@docwright/ui";
+import { Alert, Button, buttonClass, Checkbox, cx, Dialog, Loading, Textarea, TextField } from "@docwright/ui";
+import { BadgeCheck } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { api, formatDate, message } from "@/lib/api";
 import { FIELD_META } from "@/lib/editor-store";
@@ -53,13 +54,13 @@ export function Signer({ token }: { token: string }) {
 
   const me = data.recipient;
   const header = (
-    <header className="border-t-4 bg-paper px-4 py-3" style={{ borderTopColor: data.brand_color }}>
-      <p className="text-sm text-ink-soft">{data.organization}</p>
-      <h1 className="text-lg font-semibold">{data.document.title}</h1>
+    <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3 sm:px-8">
+      <span aria-hidden className="size-9 shrink-0 rounded-xl" style={{ background: data.brand_color || "var(--accent)" }} />
+      <span className="min-w-0"><span className="block truncate text-xs text-ink-soft">{data.organization}</span><h1 className="display truncate text-lg font-semibold leading-tight">{data.document.title}</h1></span>
     </header>
   );
   const note = (title: string, body: React.ReactNode) => (
-    <>{header}<main className="mx-auto max-w-md p-6"><div className="rounded-lg bg-paper p-6"><h2 className="text-lg font-semibold">{title}</h2><div className="mt-2 text-sm text-ink-soft">{body}</div></div></main></>
+    <>{header}<main className="mx-auto max-w-md p-6 pt-14"><div className="rounded-[28px] border border-line bg-surface p-8 text-center shadow-float"><span aria-hidden className="animate-stamp mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-seal-soft text-seal"><BadgeCheck className="size-7" /></span><h2 className="display text-2xl font-semibold">{title}</h2><div className="mt-3 text-[15px] leading-relaxed text-ink-soft [&>div]:justify-center">{body}</div></div></main></>
   );
 
   if (data.document.status === "completed") {
@@ -95,15 +96,16 @@ function Verify({ token, info, onVerify }: { token: string; info: LinkInfo; onVe
   }
   const send = () => act(async () => { await api("POST", `/signing/link/${token}/code`); setSent(true); });
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <div className="rounded-lg border-t-4 bg-paper p-6 shadow-lg" style={{ borderTopColor: info.brand_color }}>
+    <main className="mx-auto max-w-md px-4 py-12 sm:py-20">
+      <div className="rounded-[28px] border border-line bg-surface p-8 shadow-float">
+        <span aria-hidden className="mb-5 block size-11 rounded-2xl" style={{ background: info.brand_color || "var(--accent)" }} />
         <p className="text-sm text-ink-soft">{info.organization} sent you</p>
-        <h1 className="mb-4 text-xl font-semibold">{info.title}</h1>
+        <h1 className="display mb-5 text-2xl font-semibold">{info.title}</h1>
         {error && <div className="mb-3"><Alert>{error}</Alert></div>}
         {!sent ? (
           <>
             <p className="mb-4 text-sm">To confirm it is you, we will email a 6-digit code to {info.email}.</p>
-            <Button variant="primary" busy={busy} onClick={send} className="w-full">Email me a code</Button>
+            <Button variant="primary" size="lg" busy={busy} onClick={send} className="w-full">Email me a code</Button>
           </>
         ) : (
           <form className="space-y-4" onSubmit={(e: FormEvent) => { e.preventDefault(); act(() => onVerify(code, access)); }}>
@@ -164,7 +166,7 @@ function SignForm({ data, session, onDone }: { data: SigningSession; session: st
     if (AUTO.includes(f.type) || f.recipient_id !== me.id) {
       return <div key={f.id} style={style} className="absolute flex items-center overflow-hidden px-1 text-xs">{f.type === "readonly" ? f.value : auto[f.type]}</div>;
     }
-    const base = cx("absolute overflow-hidden border-2 text-xs", filled(f) ? "border-sealed bg-sealed/10" : "border-[#e0a800] bg-flag/30");
+    const base = cx("absolute overflow-hidden rounded-md border-2 text-xs transition-colors", filled(f) ? "border-seal bg-seal/10" : "border-amber bg-amber/25");
     const p = { id: `f-${f.id}`, "aria-label": label + (f.required ? " (required)" : ""), style };
     const set = (v: string) => setValues((s) => ({ ...s, [f.id]: v }));
     if (f.type === "signature" || f.type === "initials") {
@@ -175,17 +177,17 @@ function SignForm({ data, session, onDone }: { data: SigningSession; session: st
         </button>
       );
     }
-    if (f.type === "checkbox") return <input key={f.id} {...p} type="checkbox" className="absolute accent-[#1f3fd1]" checked={values[f.id] === "true"} onChange={(e) => set(e.target.checked ? "true" : "")} />;
+    if (f.type === "checkbox") return <input key={f.id} {...p} type="checkbox" className="absolute accent-[#1d3fd8]" checked={values[f.id] === "true"} onChange={(e) => set(e.target.checked ? "true" : "")} />;
     if (f.type === "dropdown" || f.type === "radio") {
       return (
-        <select key={f.id} {...p} className={cx(base, "text-[#14213d]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)}>
+        <select key={f.id} {...p} className={cx(base, "text-[#0f1a4a]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)}>
           <option value="">{label}</option>
           {(f.options ?? []).map((o) => <option key={o}>{o}</option>)}
         </select>
       );
     }
-    if (f.type === "multiline" || f.type === "address") return <textarea key={f.id} {...p} placeholder={label} className={cx(base, "resize-none p-1 text-[#14213d]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)} />;
-    return <input key={f.id} {...p} placeholder={label} className={cx(base, "px-1 text-[#14213d]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)} />;
+    if (f.type === "multiline" || f.type === "address") return <textarea key={f.id} {...p} placeholder={label} className={cx(base, "resize-none p-1 text-[#0f1a4a]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)} />;
+    return <input key={f.id} {...p} placeholder={label} className={cx(base, "px-1 text-[#0f1a4a]")} value={values[f.id] ?? ""} onChange={(e) => set(e.target.value)} />;
   }
 
   const verb = me.role === "approver" ? "Approve" : "Finish signing";
@@ -194,18 +196,18 @@ function SignForm({ data, session, onDone }: { data: SigningSession; session: st
       <div className="min-w-0">
         <PdfView url={data.file_url!} overlay={(page) => <>{data.fields.filter((f) => f.page === page).map(control)}</>} />
       </div>
-      <aside className="h-fit space-y-4 rounded-lg bg-paper p-4 lg:sticky lg:top-4">
-        {data.document.message && <p className="border-l-4 border-rule pl-3 text-sm">{data.document.message}</p>}
+      <aside className="h-fit space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-lift lg:sticky lg:top-4">
+        {data.document.message && <p className="border-l-4 border-line pl-3 text-sm">{data.document.message}</p>}
         {data.document.expires_at && <p className="text-sm text-ink-soft">Open until {formatDate(data.document.expires_at)}</p>}
         {remaining.length > 0 ? (
-          <div className="max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-30 max-lg:border-t max-lg:border-rule max-lg:bg-paper max-lg:p-3">
-            <Button variant="flag" onClick={next} className="flag-tab w-full !rounded-none">Next required field ({remaining.length} left)</Button>
+          <div className="max-lg:glass max-lg:fixed max-lg:inset-x-3 max-lg:bottom-3 max-lg:z-30 max-lg:rounded-full max-lg:p-2">
+            <Button variant="primary" size="lg" onClick={next} className="w-full">Next required field ({remaining.length} left)</Button>
           </div>
         ) : (
-          <p className="text-sm text-sealed">All required fields are filled.</p>
+          <p className="flex items-center gap-2 text-sm font-medium text-seal"><BadgeCheck className="size-4" /> All required fields are filled.</p>
         )}
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" className="mt-1" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <label className="flex items-start gap-3 text-sm leading-relaxed">
+          <Checkbox className="mt-0.5" checked={consent} onCheckedChange={(c) => setConsent(c === true)} />
           <span>{data.consent_text}</span>
         </label>
         {error && <Alert>{error}</Alert>}
@@ -222,7 +224,7 @@ function SignForm({ data, session, onDone }: { data: SigningSession; session: st
       </Dialog>
       <Dialog open={capture === "decline"} onOpenChange={() => setCapture("")} title="Decline to sign" description="This closes the document for everyone.">
         <label className="block text-sm">Reason for the sender (optional)
-          <textarea className={inputClass} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <Textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />
         </label>
         <div className="mt-4 flex justify-end">
           <Button variant="danger" busy={busy} onClick={async () => {

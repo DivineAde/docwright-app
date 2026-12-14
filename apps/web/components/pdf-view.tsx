@@ -105,31 +105,31 @@ export function PdfView({ url, overlay, toolbarExtra }: { url: string; overlay?:
   if (!pdf) return <Loading label="Opening document" />;
 
   return (
-    <div ref={root} className="flex h-[80dvh] flex-col overflow-hidden rounded-lg border border-rule bg-desk">
-      <div role="toolbar" aria-label="Document view" className="flex flex-wrap items-center gap-1 max-sm:[&_button]:px-2 border-b border-rule bg-paper px-2 py-1.5 text-sm">
-        <Button variant="ghost" aria-label="Thumbnails" aria-pressed={thumbs} onClick={() => setThumbs(!thumbs)}><PanelLeft size={16} /></Button>
+    <div ref={root} className="flex h-[80dvh] flex-col overflow-hidden rounded-3xl border border-line bg-canvas">
+      <div role="toolbar" aria-label="Document view" className="flex flex-wrap items-center gap-1 border-b border-line bg-surface px-2 py-1.5 text-sm">
+        <Button variant="ghost" size="icon" aria-label="Thumbnails" aria-pressed={thumbs} onClick={() => setThumbs(!thumbs)}><PanelLeft size={16} /></Button>
         <label className="flex items-center gap-1 text-ink-soft">
           Page
-          <input type="number" min={1} max={pdf.numPages} value={current} onChange={(e) => go(Number(e.target.value))} className="w-14 rounded border border-rule bg-paper px-1 py-0.5 text-ink" />
+          <input type="number" min={1} max={pdf.numPages} value={current} onChange={(e) => go(Number(e.target.value))} className="h-8 w-14 rounded-lg border border-line bg-surface px-2 text-ink" />
           of {pdf.numPages}
         </label>
-        <Button variant="ghost" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.4, (z === "page" ? 1 : z) - 0.2))}><Minus size={16} /></Button>
-        <Button variant="ghost" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(3, (z === "page" ? 1 : z) + 0.2))}><Plus size={16} /></Button>
-        <Button variant="ghost" className="max-sm:!hidden" onClick={() => setZoom(1)}>Fit width</Button>
-        <Button variant="ghost" className="max-sm:!hidden" onClick={() => setZoom("page")}>Fit page</Button>
-        {!overlay && <Button variant="ghost" aria-label="Rotate view" onClick={() => setRotation((r) => (r + 90) % 360)}><RotateCw size={16} /></Button>}
-        <Button variant="ghost" aria-label="Full screen" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen())}><Maximize size={16} /></Button>
+        <Button variant="ghost" size="icon" aria-label="Zoom out" onClick={() => setZoom((z) => Math.max(0.4, (z === "page" ? 1 : z) - 0.2))}><Minus size={16} /></Button>
+        <Button variant="ghost" size="icon" aria-label="Zoom in" onClick={() => setZoom((z) => Math.min(3, (z === "page" ? 1 : z) + 0.2))}><Plus size={16} /></Button>
+        <Button variant="ghost" size="sm" className="max-sm:!hidden" onClick={() => setZoom(1)}>Fit width</Button>
+        <Button variant="ghost" size="sm" className="max-sm:!hidden" onClick={() => setZoom("page")}>Fit page</Button>
+        {!overlay && <Button variant="ghost" size="icon" aria-label="Rotate view" onClick={() => setRotation((r) => (r + 90) % 360)}><RotateCw size={16} /></Button>}
+        <Button variant="ghost" size="icon" aria-label="Full screen" onClick={() => (document.fullscreenElement ? document.exitFullscreen() : root.current?.requestFullscreen())}><Maximize size={16} /></Button>
         <form className="flex items-center gap-1 max-sm:hidden" onSubmit={(e) => { e.preventDefault(); search(); }}>
-          <input aria-label="Search in document" placeholder="Search" className={`${inputClass} !w-32 !py-1`} value={query} onChange={(e) => { setQuery(e.target.value); setFound(""); }} />
+          <input aria-label="Search in document" placeholder="Search" className={`${inputClass} !h-8 !w-32 !rounded-full !px-3`} value={query} onChange={(e) => { setQuery(e.target.value); setFound(""); }} />
           <span aria-live="polite" className="text-xs text-ink-soft">{found}</span>
         </form>
         <div className="ml-auto">{toolbarExtra}</div>
       </div>
       <div className="flex min-h-0 flex-1">
         {thumbs && (
-          <div className="w-28 shrink-0 space-y-3 overflow-y-auto border-r border-rule p-3">
+          <div className="w-28 shrink-0 space-y-3 overflow-y-auto border-r border-line p-3">
             {Array.from({ length: pdf.numPages }, (_, i) => (
-              <button key={i} type="button" onClick={() => go(i + 1)} aria-label={`Go to page ${i + 1}`} className={`sheet block ${current === i + 1 ? "outline outline-2 outline-pen" : ""}`}>
+              <button key={i} type="button" onClick={() => go(i + 1)} aria-label={`Go to page ${i + 1}`} className={`sheet block ${current === i + 1 ? "outline outline-2 outline-primary" : ""}`}>
                 <PageCanvas pdf={pdf} number={i + 1} width={80} rotation={rotation} />
               </button>
             ))}

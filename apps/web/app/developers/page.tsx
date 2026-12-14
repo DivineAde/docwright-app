@@ -32,13 +32,13 @@ export default function DeveloperGuide() {
   return (
     <main className="mx-auto max-w-3xl px-5 py-8">
       <Brand />
-      <h1 className="mt-10 font-display text-4xl">API guide</h1>
-      <p className="mt-2 text-ink-soft">The full contract is contracts/openapi/docwright.yaml in the repository. <Link className="text-pen underline" href="/login">Sign in</Link> to create a key.</p>
+      <h1 className="mt-10 display text-4xl font-semibold">API guide</h1>
+      <p className="mt-2 text-ink-soft">The full contract is contracts/openapi/docwright.yaml in the repository. <Link className="text-leaf underline" href="/login">Sign in</Link> to create a key.</p>
       {sections.map(([title, body, code]) => (
         <section key={title} className="mt-10">
-          <h2 className="font-display text-2xl">{title}</h2>
+          <h2 className="display text-2xl font-semibold">{title}</h2>
           <p className="mt-1">{body}</p>
-          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-lg bg-paper p-4 font-mono text-xs leading-relaxed">{code}</pre>
+          <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-3xl border border-line bg-surface p-6 shadow-lift font-mono text-xs leading-relaxed">{code}</pre>
         </section>
       ))}
     </main>

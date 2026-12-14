@@ -20,11 +20,11 @@ export default function Reset() {
   }
   return (
     <AuthCard title="Choose a new password">
-      {state.ok ? <Alert tone="good">Password changed. <Link className="text-pen underline" href="/login">Sign in</Link></Alert> : (
+      {state.ok ? <Alert tone="good">Password changed. <Link className="text-leaf underline" href="/login">Sign in</Link></Alert> : (
         <form onSubmit={submit} className="space-y-4">
           {state.error && <Alert>{state.error}</Alert>}
           <TextField label="New password" type="password" minLength={10} required autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" variant="primary" busy={state.busy} className="w-full">Change password</Button>
+          <Button type="submit" variant="primary" size="lg" busy={state.busy} className="w-full">Change password</Button>
         </form>
       )}
     </AuthCard>

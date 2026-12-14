@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 export interface Mark { png: string; method: "drawn" | "typed" | "uploaded" }
 
-const INK = "#14213d";
+const INK = "#0f1a4a";
 const W = 600;
 const H = 180;
 
@@ -74,14 +74,14 @@ export function SignaturePad({ label, defaultText, onChange }: { label: string; 
       <div className="flex gap-1" role="group" aria-label={`How to add your ${label.toLowerCase()}`}>
         {(["drawn", "typed", "uploaded"] as const).map((t) => (
           <button key={t} type="button" aria-pressed={tab === t} onClick={() => { setTab(t); setNote(""); onChange(null); }}
-            className={cx("rounded-md px-3 py-1 text-sm", tab === t ? "bg-ink text-paper" : "text-ink-soft hover:bg-desk")}>
+            className={cx("rounded-full px-4 py-1.5 text-sm font-medium transition-colors", tab === t ? "bg-ink text-canvas" : "text-ink-soft hover:bg-surface-2")}>
             {{ drawn: "Draw", typed: "Type", uploaded: "Upload" }[t]}
           </button>
         ))}
       </div>
       {tab === "drawn" && (
         <>
-          <canvas ref={canvas} width={W} height={H} aria-label={`Draw your ${label.toLowerCase()} here. You can also use Type.`} className="sheet w-full touch-none rounded-md border border-rule"
+          <canvas ref={canvas} width={W} height={H} aria-label={`Draw your ${label.toLowerCase()} here. You can also use Type.`} className="sheet w-full touch-none rounded-2xl border border-line"
             onPointerDown={(e) => {
               drawing.current = true;
               e.currentTarget.setPointerCapture(e.pointerId);

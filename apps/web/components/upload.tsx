@@ -41,12 +41,13 @@ export function Upload({ onUploaded }: { onUploaded?: () => void }) {
     }
   }
   return (
-    <div className="mb-6 space-y-2">
+    <div className="mb-8 space-y-2">
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files); }}
-        className={cx("flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed bg-paper px-5 py-4 text-sm focus-within:border-pen", over ? "border-pen" : "border-rule")}>
-        <UploadCloud aria-hidden className="shrink-0 text-pen" />
-        <span aria-live="polite">{busy || "Drop PDF files here, or choose files. Up to 25 MB and 200 pages each."}</span>
+        className={cx("group flex cursor-pointer flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-9 text-center transition-colors focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15", over ? "border-primary bg-primary/5" : "border-line bg-surface hover:border-primary/60")}>
+        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-leaf transition-transform group-hover:-translate-y-0.5"><UploadCloud aria-hidden className="size-6" /></span>
+        <span aria-live="polite" className="font-medium">{busy || "Drop PDFs here, or choose files"}</span>
+        {!busy && <span className="text-sm text-ink-soft">Up to 25 MB and 200 pages each</span>}
         <input type="file" accept="application/pdf,.pdf" multiple className="sr-only" onChange={(e) => { take(e.target.files); e.target.value = ""; }} />
       </label>
       {error && <Alert>{error}</Alert>}

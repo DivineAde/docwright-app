@@ -19,7 +19,7 @@ export default function VerifyEmail() {
   }
   return (
     <AuthCard title="Confirm your email">
-      {state.ok ? <Alert tone="good">Email confirmed. <Link className="text-pen underline" href="/login">Sign in</Link></Alert> : (
+      {state.ok ? <Alert tone="good">Email confirmed. <Link className="text-leaf underline" href="/login">Sign in</Link></Alert> : (
         <div className="space-y-4">
           {state.error && <Alert>{state.error}</Alert>}
           <Button variant="primary" busy={state.busy} onClick={confirm} className="w-full">Confirm email address</Button>

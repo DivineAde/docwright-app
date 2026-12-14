@@ -1,6 +1,7 @@
 "use client";
 import type { DocListItem } from "@docwright/api-client";
-import { Alert, Button, Empty, inputClass, Loading } from "@docwright/ui";
+import { Alert, Button, Empty, Input, Loading, Tabs, TabsList, TabsTrigger } from "@docwright/ui";
+import { FileText, Search } from "lucide-react";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { DocumentTable } from "@/components/document-table";
@@ -26,12 +27,17 @@ export default function Documents() {
     <>
       <PageHeader title="Documents" />
       {can(org.role, "owner admin manager member") && <Upload onUploaded={() => list.refetch()} />}
-      <div className="mb-4 flex flex-wrap gap-3">
-        <input aria-label="Search by title" placeholder="Search by title" className={`${inputClass} max-w-xs`} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Filter by status" className={`${inputClass} !w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
-          {filters.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-          {status && !filters.some(([v]) => v === status) && <option value={status}>{status.replace(/_/g, " ")}</option>}
-        </select>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Tabs value={filters.some(([v]) => v === status) ? status : "__other"} onValueChange={setStatus}>
+          <TabsList aria-label="Filter by status">
+            {filters.map(([v, l]) => <TabsTrigger key={l} value={v}>{l}</TabsTrigger>)}
+            {!filters.some(([v]) => v === status) && <TabsTrigger value="__other">{status.replace(/_/g, " ")}</TabsTrigger>}
+          </TabsList>
+        </Tabs>
+        <div className="relative w-full sm:w-72">
+          <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft" />
+          <Input aria-label="Search by title" placeholder="Search by title" className="pl-10" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
       </div>
       {list.error ? <Alert onRetry={() => list.refetch()}>{message(list.error)}</Alert> : list.isPending ? <Loading /> : docs.length ? (
         <>
@@ -39,7 +45,7 @@ export default function Documents() {
           {list.hasNextPage && <Button className="mt-4" busy={list.isFetchingNextPage} onClick={() => list.fetchNextPage()}>Load more</Button>}
         </>
       ) : (
-        <Empty title={q || status ? "Nothing matches" : "No documents yet"}>{q || status ? "Change the search or the filter." : "Upload a PDF to start."}</Empty>
+        <Empty icon={<FileText />} title={q || status ? "Nothing matches" : "No documents yet"}>{q || status ? "Change the search or the filter." : "Upload a PDF to start."}</Empty>
       )}
     </>
   );

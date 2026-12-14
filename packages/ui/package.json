@@ -1,8 +1,44 @@
 {
-  "name": "@docwright/ui", "version": "0.0.0", "private": true,
-  "exports": { ".": "./src/index.tsx", "./classes": "./src/classes.ts" },
-  "scripts": { "typecheck": "tsc --noEmit -p ." },
-  "dependencies": { "@radix-ui/react-dialog": "1.1.15" },
-  "peerDependencies": { "react": "^19.0.0" },
-  "devDependencies": { "@docwright/tsconfig": "workspace:*", "@types/react": "19.2.2", "react": "19.2.1", "typescript": "5.9.3" }
+  "name": "@docwright/ui",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.tsx",
+    "./classes": "./src/classes.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@radix-ui/react-accordion": "1.3.4",
+    "@radix-ui/react-avatar": "1.3.4",
+    "@radix-ui/react-checkbox": "1.4.4",
+    "@radix-ui/react-dialog": "1.1.15",
+    "@radix-ui/react-dropdown-menu": "2.2.4",
+    "@radix-ui/react-label": "2.1.20",
+    "@radix-ui/react-popover": "1.3.4",
+    "@radix-ui/react-progress": "1.2.4",
+    "@radix-ui/react-radio-group": "1.5.4",
+    "@radix-ui/react-select": "2.4.4",
+    "@radix-ui/react-separator": "1.2.3",
+    "@radix-ui/react-slot": "1.5.3",
+    "@radix-ui/react-switch": "1.4.4",
+    "@radix-ui/react-tabs": "1.2.4",
+    "@radix-ui/react-tooltip": "1.4.4",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "cmdk": "1.1.1",
+    "lucide-react": "0.555.0",
+    "sonner": "2.0.8",
+    "tailwind-merge": "3.7.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@docwright/tsconfig": "workspace:*",
+    "@types/react": "19.2.2",
+    "react": "19.2.1",
+    "typescript": "5.9.3"
+  }
 }
