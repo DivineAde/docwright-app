@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Brand } from "@/components/brand";
+import { CtaBand } from "@/components/site/chrome";
 
 export const metadata = { title: "API guide" };
 
@@ -30,9 +30,9 @@ const ok = Math.abs(Date.now() / 1000 - Number(t)) < 300 &&
 
 export default function DeveloperGuide() {
   return (
-    <main className="mx-auto max-w-3xl px-5 py-8">
-      <Brand />
-      <h1 className="mt-10 display text-4xl font-semibold">API guide</h1>
+    <>
+    <div className="mx-auto max-w-3xl px-5 pb-16 pt-14">
+      <h1 className="display text-[clamp(2.4rem,5vw,3.6rem)] font-medium leading-none">API guide</h1>
       <p className="mt-2 text-ink-soft">The full contract is contracts/openapi/docwright.yaml in the repository. <Link className="text-leaf underline" href="/login">Sign in</Link> to create a key.</p>
       {sections.map(([title, body, code]) => (
         <section key={title} className="mt-10">
@@ -41,6 +41,8 @@ export default function DeveloperGuide() {
           <pre tabIndex={0} className="mt-3 overflow-x-auto rounded-3xl border border-line bg-surface p-6 shadow-lift font-mono text-xs leading-relaxed">{code}</pre>
         </section>
       ))}
-    </main>
+    </div>
+    <CtaBand title="Build signing into your product" lead="Create a free account, make a test key, and send a test document in minutes." />
+    </>
   );
 }
