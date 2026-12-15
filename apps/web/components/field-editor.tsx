@@ -176,19 +176,39 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
 
   return (
     <DndContext sensors={sensors} onDragEnd={dropped} autoScroll={false}>
-      <div className="grid gap-4 xl:grid-cols-[16rem_1fr]">
-        <div className="space-y-4">
-          <div className="rounded-3xl border border-line bg-surface p-5 shadow-lift">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:h-full lg:grid-cols-[15rem_minmax(0,1fr)_19rem]">
+        <div className="min-w-0 space-y-4 lg:overflow-y-auto lg:pr-1">
+          <div className="rounded-3xl border border-line bg-surface p-4 shadow-lift lg:p-5">
             <label className="mb-1 block text-sm font-medium" htmlFor="assign">Placing fields for</label>
             <div className="flex items-center gap-2">
               <span aria-hidden className="size-3 shrink-0 rounded-full" style={{ background: color(active) }} />
               <Select id="assign" value={active} onValueChange={setActive} options={people.map((p) => ({ value: p.id, label: `${p.name} (${p.role})` }))} />
             </div>
             <p className="my-3 text-xs text-ink-soft">Drag a field onto the page, or select it to add it to page 1.</p>
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="-mx-1 grid auto-cols-max grid-flow-col grid-rows-2 gap-1.5 overflow-x-auto px-1 pb-1 lg:mx-0 lg:grid-flow-row lg:auto-cols-auto lg:grid-cols-2 lg:grid-rows-none lg:overflow-visible lg:px-0 lg:pb-0">
               {(Object.keys(FIELD_META) as FieldType[]).map((t) => <PaletteItem key={t} type={t} onAdd={() => addClear(t)} />)}
             </div>
           </div>
+        </div>
+        <div className="min-w-0 space-y-2 lg:flex lg:min-h-0 lg:flex-col">
+          {error && <Alert>{error}</Alert>}
+          <PdfView fill url={url}
+            toolbarExtra={
+              <span className="flex items-center gap-1">
+                <span aria-live="polite" className="text-xs text-ink-soft">{saveState}</span>
+                <Button variant="ghost" aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 size={16} /></Button>
+                <Button variant="ghost" aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 size={16} /></Button>
+              </span>
+            }
+            overlay={(page) => (
+              <DropPage page={page}>
+                <div data-page={page} className="absolute inset-0">
+                  {fields.filter((f) => f.page === page).map((f) => <Box key={f.id} field={f} color={color(f.recipient_id)} who={people.find((p) => p.id === f.recipient_id)?.name ?? ""} />)}
+                </div>
+              </DropPage>
+            )} />
+        </div>
+        <div className="min-w-0 space-y-4 lg:overflow-y-auto lg:pr-1">
           {current && (
             <div className="space-y-3 rounded-3xl border border-line bg-surface p-5 text-sm shadow-lift">
               <h3 className="font-medium">{FIELD_META[current.type].label}</h3>
@@ -216,10 +236,13 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
               </div>
             </div>
           )}
+          {!current && (
+            <div className="rounded-3xl border border-dashed border-line p-5 text-sm leading-relaxed text-ink-soft">Select a field on the page to change its label, who fills it in, and whether it is required.</div>
+          )}
           {fields.length > 0 && (
             <div className="rounded-3xl border border-line bg-surface p-5 text-sm shadow-lift">
               <h3 className="mb-2 font-medium">Placed fields</h3>
-              <ul className="max-h-48 space-y-1 overflow-y-auto">
+              <ul className="space-y-1.5">
                 {fields.map((f) => (
                   <li key={f.id}>
                     <button type="button" className="text-left hover:underline" onClick={() => {
@@ -233,24 +256,6 @@ export function FieldEditor({ doc, url }: { doc: DocDetail; url: string }) {
               </ul>
             </div>
           )}
-        </div>
-        <div className="min-w-0 space-y-2">
-          {error && <Alert>{error}</Alert>}
-          <PdfView url={url}
-            toolbarExtra={
-              <span className="flex items-center gap-1">
-                <span aria-live="polite" className="text-xs text-ink-soft">{saveState}</span>
-                <Button variant="ghost" aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 size={16} /></Button>
-                <Button variant="ghost" aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 size={16} /></Button>
-              </span>
-            }
-            overlay={(page) => (
-              <DropPage page={page}>
-                <div data-page={page} className="absolute inset-0">
-                  {fields.filter((f) => f.page === page).map((f) => <Box key={f.id} field={f} color={color(f.recipient_id)} who={people.find((p) => p.id === f.recipient_id)?.name ?? ""} />)}
-                </div>
-              </DropPage>
-            )} />
         </div>
       </div>
     </DndContext>

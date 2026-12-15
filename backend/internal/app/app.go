@@ -73,6 +73,8 @@ func New(ctx context.Context, cfg config.Config, worker bool) (*App, error) {
 	}
 	if cfg.ClamAVAddr != "" {
 		a.D.Scanner = scan.ClamAV{Addr: cfg.ClamAVAddr}
+	} else if cfg.Production() {
+		slog.Warn("malware scanning is off: CLAMAV_ADDR is not set and ALLOW_NO_MALWARE_SCAN=true")
 	}
 	if cfg.StorageDriver == "b2" {
 		a.D.Store = storage.NewB2(cfg.B2Endpoint, cfg.B2Region, cfg.B2Bucket, cfg.B2KeyID, cfg.B2KeySecret)

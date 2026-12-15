@@ -47,7 +47,7 @@ function PageCanvas({ pdf, number, width, rotation }: { pdf: PDFDocumentProxy; n
   return <canvas ref={ref} aria-label={`Page ${number}`} role="img" style={{ width, height: width * ratio, display: "block" }} />;
 }
 
-export function PdfView({ url, overlay, toolbarExtra }: { url: string; overlay?: (page: number) => ReactNode; toolbarExtra?: ReactNode }) {
+export function PdfView({ url, overlay, toolbarExtra, fill }: { url: string; overlay?: (page: number) => ReactNode; toolbarExtra?: ReactNode; fill?: boolean }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -105,7 +105,7 @@ export function PdfView({ url, overlay, toolbarExtra }: { url: string; overlay?:
   if (!pdf) return <Loading label="Opening document" />;
 
   return (
-    <div ref={root} className="flex h-[80dvh] flex-col overflow-hidden rounded-3xl border border-line bg-canvas">
+    <div ref={root} className={`flex flex-col overflow-hidden rounded-3xl border border-line bg-canvas ${fill ? "h-[75dvh] lg:h-full lg:min-h-0 lg:flex-1" : "h-[80dvh]"}`}>
       <div role="toolbar" aria-label="Document view" className="flex flex-wrap items-center gap-1 border-b border-line bg-surface px-2 py-1.5 text-sm">
         <Button variant="ghost" size="icon" aria-label="Thumbnails" aria-pressed={thumbs} onClick={() => setThumbs(!thumbs)}><PanelLeft size={16} /></Button>
         <label className="flex items-center gap-1 text-ink-soft">

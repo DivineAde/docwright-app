@@ -25,6 +25,8 @@ type Config struct {
 
 	PaystackSecret, FlutterwaveSecret, FlutterwaveWebhookHash string
 	AllowPrivateWebhooks                                      bool
+	// AllowNoMalwareScan lets production run without ClamAV. Uploads are then not scanned.
+	AllowNoMalwareScan bool
 
 	// TrustedProxyHops is how many reverse proxies sit in front of the API.
 	TrustedProxyHops int
@@ -53,6 +55,7 @@ func Load() (Config, error) {
 		ClamAVAddr: os.Getenv("CLAMAV_ADDR"), PaystackSecret: os.Getenv("PAYSTACK_SECRET_KEY"),
 		FlutterwaveSecret: os.Getenv("FLUTTERWAVE_SECRET_KEY"), FlutterwaveWebhookHash: os.Getenv("FLUTTERWAVE_WEBHOOK_SECRET"),
 		AllowPrivateWebhooks: os.Getenv("ALLOW_PRIVATE_WEBHOOKS") == "true",
+		AllowNoMalwareScan:   os.Getenv("ALLOW_NO_MALWARE_SCAN") == "true",
 	}
 	var errs []error
 	n, err := strconv.Atoi(get("DATABASE_MAX_CONNECTIONS", "20"))
@@ -95,8 +98,8 @@ func Load() (Config, error) {
 		if c.EmailProvider == "log" {
 			errs = append(errs, errors.New("production requires a real EMAIL_PROVIDER"))
 		}
-		if c.ClamAVAddr == "" {
-			errs = append(errs, errors.New("production requires CLAMAV_ADDR for malware scanning"))
+		if c.ClamAVAddr == "" && !c.AllowNoMalwareScan {
+			errs = append(errs, errors.New("production requires CLAMAV_ADDR for malware scanning, or ALLOW_NO_MALWARE_SCAN=true to run without it"))
 		}
 		if c.RedisURL == "" {
 			errs = append(errs, errors.New("production requires REDIS_URL for shared rate limiting"))

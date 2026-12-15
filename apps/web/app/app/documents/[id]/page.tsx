@@ -1,6 +1,6 @@
 "use client";
 import type { AuditEvent, DocDetail } from "@docwright/api-client";
-import { Alert, Avatar, Badge, Button, Confirm, Dialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Loading, Status, TextField, toast } from "@docwright/ui";
+import { Alert, Avatar, Tabs, TabsContent, TabsList, TabsTrigger, Badge, Button, Confirm, Dialog, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Loading, Status, TextField, toast } from "@docwright/ui";
 import { Ban, ChevronLeft, Copy, Download, FileCheck2, LayoutTemplate, MoreHorizontal, RotateCw, Send, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -35,6 +35,7 @@ export default function DocumentPage() {
   const [busy, setBusy] = useState("");
   const [ask, setAsk] = useState<"" | "void" | "delete" | "template">("");
   const [input, setInput] = useState("");
+  const [step, setStep] = useState("");
 
   if (doc.error) return <Alert onRetry={() => doc.refetch()}>{message(doc.error)}</Alert>;
   if (!d) return <Loading />;
@@ -66,6 +67,25 @@ export default function DocumentPage() {
     if (ask === "template") await run("template", () => api("POST", "/templates", { body: { name: input, document_id: id } }), "Template saved");
   }
 
+  const ready = d.status === "ready" && write;
+  const stepValue = step || (d.recipients.length ? "fields" : "recipients");
+  const activity = (
+<section className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="display text-lg font-semibold">Activity</h2>
+            {trail.data && <Badge tone={trail.data.chain_intact ? "good" : "bad"}>{trail.data.chain_intact ? "Audit chain verified" : "Audit chain does not verify. Contact support."}</Badge>}
+          </div>
+          <ol className="relative space-y-4 border-l border-line pl-6 text-sm">
+            {trail.data?.data.map((e) => (
+              <li key={e.id} className="relative">
+                <span aria-hidden className="absolute -left-[1.8rem] top-1.5 size-2.5 rounded-full border-2 border-surface bg-primary" />
+                <span className="block font-medium capitalize">{e.action.replace(/[._]/g, " ")}</span>
+                <span className="block text-ink-soft"><time dateTime={e.created_at}>{formatDate(e.created_at, true)}</time>{e.actor_label ? ` by ${e.actor_label}` : ""}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+  );
   const menu: { label: string; icon: ReactNode; run: () => void; danger?: boolean }[] = [];
   if (write && open) menu.push({ label: "Resend invitations", icon: <RotateCw />, run: () => run("resend", () => api("POST", `/documents/${id}/resend`), "Invitations resent") });
   if (done) menu.push({ label: "Download certificate", icon: <FileCheck2 />, run: () => download("certificate") });
@@ -97,12 +117,21 @@ export default function DocumentPage() {
         {(d.status === "draft" || d.status === "upload_pending") && <Alert tone="info">The upload did not finish. Delete this draft and upload the file again.</Alert>}
         {d.livemode === false && <Alert tone="info">Test document. It has no legal effect.</Alert>}
 
-        {d.status === "ready" && write ? (
-          <>
-            <RecipientsForm doc={d} onSaved={() => doc.refetch()} />
-            <Options doc={d} onError={setError} onSaved={() => doc.refetch()} />
-            {preview.data ? <FieldEditor doc={d} url={preview.data.url} /> : <Loading />}
-          </>
+        {ready ? (
+          <Tabs value={stepValue} onValueChange={async (v) => { if (stepValue === "fields") { await pendingSave.flush(); await doc.refetch(); } setStep(v); }}>
+            <TabsList className="mb-4 max-w-full overflow-x-auto" aria-label="Preparation steps">
+              <TabsTrigger value="recipients">1. Recipients</TabsTrigger>
+              <TabsTrigger value="fields">2. Place fields</TabsTrigger>
+              <TabsTrigger value="details">3. Details</TabsTrigger>
+              <TabsTrigger value="history">History</TabsTrigger>
+            </TabsList>
+            <TabsContent value="recipients" className="outline-none"><RecipientsForm doc={d} onSaved={() => { doc.refetch(); setStep("fields"); }} /></TabsContent>
+            <TabsContent value="fields" className="outline-none lg:h-[calc(100dvh-17rem)] lg:min-h-[34rem]">
+              {preview.data ? <FieldEditor doc={d} url={preview.data.url} /> : <Loading />}
+            </TabsContent>
+            <TabsContent value="details" className="outline-none"><Options doc={d} onError={setError} onSaved={() => { doc.refetch(); }} /></TabsContent>
+            <TabsContent value="history" className="outline-none">{activity}</TabsContent>
+          </Tabs>
         ) : (
           <div className="grid gap-4 xl:grid-cols-[1fr_20rem]">
             <div className="min-w-0">{preview.data ? <PdfView url={preview.data.url} /> : preview.error ? <Alert onRetry={() => preview.refetch()}>{message(preview.error)}</Alert> : d.original_sha256 ? <Loading /> : null}</div>
@@ -134,21 +163,7 @@ export default function DocumentPage() {
           </div>
         )}
 
-        <section className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="display text-lg font-semibold">Activity</h2>
-            {trail.data && <Badge tone={trail.data.chain_intact ? "good" : "bad"}>{trail.data.chain_intact ? "Audit chain verified" : "Audit chain does not verify. Contact support."}</Badge>}
-          </div>
-          <ol className="relative space-y-4 border-l border-line pl-6 text-sm">
-            {trail.data?.data.map((e) => (
-              <li key={e.id} className="relative">
-                <span aria-hidden className="absolute -left-[1.8rem] top-1.5 size-2.5 rounded-full border-2 border-surface bg-primary" />
-                <span className="block font-medium capitalize">{e.action.replace(/[._]/g, " ")}</span>
-                <span className="block text-ink-soft"><time dateTime={e.created_at}>{formatDate(e.created_at, true)}</time>{e.actor_label ? ` by ${e.actor_label}` : ""}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {!ready && activity}
       </div>
 
       <Dialog open={ask === "void" || ask === "template"} onOpenChange={() => setAsk("")} title={ask === "void" ? "Void this document" : "Save as template"}
@@ -181,8 +196,8 @@ function Options({ doc, onSaved, onError }: { doc: DocDetail; onSaved: () => voi
     }
   }
   return (
-    <details className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
-      <summary className="cursor-pointer font-semibold">Message, expiry and reminders</summary>
+    <section className="rounded-3xl border border-line bg-surface p-6 shadow-lift">
+      <h2 className="display text-lg font-semibold">Message, expiry and reminders</h2>
       <form onSubmit={save} className="mt-3 grid gap-3 sm:grid-cols-3">
         <div className="sm:col-span-3"><TextField label="Title" required value={title} onChange={(e) => setTitle(e.target.value)} /></div>
         <div className="sm:col-span-3"><TextField label="Message to recipients" maxLength={2000} value={msg} onChange={(e) => setMsg(e.target.value)} /></div>
@@ -190,6 +205,6 @@ function Options({ doc, onSaved, onError }: { doc: DocDetail; onSaved: () => voi
         <TextField label="Remind every (days)" type="number" min={0} max={30} hint="0 turns reminders off." value={days} onChange={(e) => setDays(Number(e.target.value))} />
         <div className="self-center"><Button type="submit">Save details</Button></div>
       </form>
-    </details>
+    </section>
   );
 }
