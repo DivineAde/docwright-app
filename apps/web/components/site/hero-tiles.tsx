@@ -17,9 +17,13 @@ export function HeroTiles() {
       {tiles.map((t) => (
         <div key={t.label} className={`iso-float absolute left-[var(--xs)] md:left-[var(--xm)] ${t.far ? "hidden md:block" : ""}`} style={{ ["--xs" as string]: `calc((100% - var(--tw)) * ${t.ks} / 2)`, ["--xm" as string]: `calc((100% - var(--tw)) * ${t.k} / 4)`, top: t.y, width: "var(--tw)", height: "calc(var(--tw) * 0.58)", animationDelay: t.delay }}>
           <div className="iso-plane absolute left-1/2 top-1/2 rounded-[22%]" style={{ width: "calc(var(--tw) / 1.414)", height: "calc(var(--tw) / 1.414)", marginLeft: "calc(var(--tw) / -2.828)", marginTop: "calc(var(--tw) / -2.828)" }} />
-          <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-[62%] flex-col items-center gap-1.5">
-            <span className="flex size-[calc(var(--tw)*0.28)] items-center justify-center rounded-[28%] text-white" style={{ background: t.color, boxShadow: `0 7px 0 ${t.shade}, 0 16px 22px -6px ${t.shade}99` }}>
-              <t.icon className="size-[48%]" strokeWidth={2.4} />
+          {/* The badge lies on the same plane as the tile: same rotation, stacked layers give it thickness. */}
+          <div className="absolute left-1/2 top-1/2" style={{ width: "calc(var(--tw) * 0.36)", height: "calc(var(--tw) * 0.36)", marginLeft: "calc(var(--tw) * -0.18)", marginTop: "calc(var(--tw) * -0.18)", transform: "rotateX(58deg) rotateZ(45deg)", transformStyle: "preserve-3d" }}>
+            {Array.from({ length: 7 }, (_, i) => (
+              <span key={i} className="absolute inset-0 rounded-[26%]" style={{ background: t.shade, transform: `translateZ(${i * 1.6}px)` }} />
+            ))}
+            <span className="absolute inset-0 flex items-center justify-center rounded-[26%] text-white" style={{ background: `linear-gradient(135deg, ${t.color}, ${t.color} 55%, ${t.shade}55)`, transform: "translateZ(12px)", boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.35)" }}>
+              <t.icon className="size-[58%]" strokeWidth={2.4} />
             </span>
           </div>
         </div>

@@ -51,7 +51,7 @@ export default function Home() {
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38rem] opacity-70 [background:repeating-linear-gradient(90deg,transparent_0_calc(8.33%-1px),var(--surface-2)_calc(8.33%-1px)_8.33%)] [mask-image:linear-gradient(to_bottom,black,transparent)]" />
         <div className="mx-auto max-w-4xl text-center">
           <h1 className="display animate-rise text-[clamp(2.7rem,6.2vw,5rem)] font-medium leading-[1.14] [@media(min-width:1024px)_and_(max-height:820px)]:text-[3.6rem]">
-            Get It Signed.<br /><mark className="rounded-[0.22em] bg-primary px-[0.18em] text-primary-foreground [box-decoration-break:clone]">Keep The Proof.</mark>
+            Get It Signed.<br />Keep The<mark className="rounded-[0.22em] bg-primary px-[0.18em] text-primary-foreground [box-decoration-break:clone]">Proof.</mark>
           </h1>
           <p className="animate-rise mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-ink-soft [animation-delay:90ms] sm:text-base">Take full control of your agreements. Send a PDF, collect signatures from any device, and keep an audit trail that shows if anyone touched it later.</p>
           <div className="animate-rise mt-8 flex flex-wrap justify-center gap-3 [animation-delay:160ms]">
