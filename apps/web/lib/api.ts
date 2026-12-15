@@ -1,6 +1,7 @@
 import { createClient } from "@docwright/api-client";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+// NEXT_PUBLIC_API_PROXY=1 sends API calls to this site's own /v1 (see next.config.mjs).
+export const API_URL = process.env.NEXT_PUBLIC_API_PROXY === "1" ? "" : (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080");
 
 // The CSRF token and chosen organisation live in memory only. The session
 // itself is an HttpOnly cookie that scripts cannot read.
