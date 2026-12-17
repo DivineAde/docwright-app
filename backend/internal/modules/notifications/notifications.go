@@ -59,8 +59,8 @@ func (m *Module) build(ctx context.Context, template string, ref uuid.UUID) (*em
 			if err != nil {
 				return nil, err
 			}
-			msg.Subject, msg.Heading = "Confirm your email address", "Welcome, "+name
-			msg.Paragraphs = []string{"Confirm this address to finish setting up your account. The link works for 24 hours."}
+			msg.Subject, msg.Heading = "Welcome to Docwright. Confirm your email", "Welcome, "+name+"."
+			msg.Paragraphs = []string{"Thanks for joining Docwright. You are one step away from sending your first document for signature.", "Confirm this address to finish setting up your account. The link works for 24 hours."}
 			msg.ActionLabel, msg.ActionURL = "Confirm email", app+"/verify-email?token="+t
 		case "reset_password":
 			t, err := m.authToken(ctx, ref, "reset_password", time.Hour)

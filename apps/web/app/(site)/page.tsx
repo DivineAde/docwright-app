@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HeroSheet } from "@/components/hero-sheet";
 import { ActivityCard, Donut, StatusCard } from "@/components/landing/charts";
 import { ProofChain } from "@/components/landing/proof";
+import { Architecture } from "@/components/site/architecture";
 import { CtaBand, h2, panel } from "@/components/site/chrome";
 import { HeroTiles } from "@/components/site/hero-tiles";
 import { Spot } from "@/components/site/spot";
@@ -137,6 +138,22 @@ export default function Home() {
       </section>
 
       <section className="px-5 pb-24">
+        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+          <div className="overflow-hidden rounded-[32px] bg-night"><img src="/img/desk.webp" width={1200} height={942} loading="lazy" decoding="async" alt="Three signed agreements fanned out, the top one carrying a green verified seal, with a pen resting on it" className="img-reveal h-auto w-full" /></div>
+          <div className="reveal">
+            <h2 className={h2}>Send It Once. It Keeps Itself Moving.</h2>
+            <p className="mt-5 max-w-md leading-relaxed text-ink-soft">Set the signing order, a reminder schedule and an expiry date when you send. Docwright handles the nudging while you get on with your day.</p>
+            <ul className="mt-8 space-y-4">
+              {["Each signer gets their own link and code", "Reminders go out on the schedule you chose", "The signed PDF and its certificate are ready the moment the last person signs"].map((t) => (
+                <li key={t} className="flex gap-3"><span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"><Check className="size-3.5" strokeWidth={3} /></span>{t}</li>
+              ))}
+            </ul>
+            <Button asChild variant="primary" className="mt-9"><Link href="/product">Explore the product</Link></Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 pb-24">
         <div className="mx-auto max-w-6xl">
           <h2 className={`${h2} reveal mx-auto max-w-2xl text-center`}>Less Chasing. More Certainty.</h2>
           <div className="mt-12 grid gap-5 md:grid-cols-2">
@@ -151,6 +168,20 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <section className="px-5 pb-24">
+        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] bg-night">
+          <img src="/img/chain.webp" width={1600} height={800} loading="lazy" decoding="async" alt="A row of agreements receding into the distance, the nearest one stamped with a green verified seal" className="img-reveal h-[22rem] w-full object-cover object-right sm:h-auto" />
+          <div className="reveal absolute inset-x-4 bottom-4 flex flex-col gap-6 rounded-[26px] bg-black/55 p-6 text-white backdrop-blur-md sm:inset-x-8 sm:bottom-8 sm:flex-row sm:items-end sm:justify-between sm:p-8 lg:max-w-md">
+            <div>
+              <h2 className="display text-[clamp(1.6rem,3vw,2.4rem)] font-medium leading-[1.08]">Every Signature Leaves A Trail</h2>
+              <p className="mt-3 max-w-sm text-[15px] leading-relaxed text-white/70">Sent, opened, signed, sealed. Each step is recorded in order, so the story of a document is never in doubt.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-5 pb-24"><Architecture /></section>
 
       <section className="px-5 pb-24">
         <div className="mx-auto max-w-3xl">

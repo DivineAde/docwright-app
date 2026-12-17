@@ -2,12 +2,13 @@
 import { ApiError, type Organization, type User } from "@docwright/api-client";
 import { Alert, Avatar, Button, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, cx, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuTrigger, Kbd, Loading, Sheet, TextField } from "@docwright/ui";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronsUpDown, CreditCard, FileText, LayoutDashboard, LayoutTemplate, LogOut, Menu, Monitor, Moon, Search, Settings, Sun, Terminal, Users } from "lucide-react";
+import { Check, ChevronsUpDown, CreditCard, FileText, LayoutDashboard, LayoutTemplate, LogOut, Menu, Monitor, Moon, PanelLeftClose, PanelLeftOpen, Search, Settings, Sun, Terminal, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { api, context, message } from "@/lib/api";
-import { Brand } from "./brand";
+import { applyTheme, readTheme, type ThemeChoice } from "@/lib/theme";
+import { Brand, Mark } from "./brand";
 
 interface Session { user: User; org: Organization }
 const Ctx = createContext<Session | null>(null);
@@ -51,25 +52,15 @@ function NewOrganization({ onDone }: { onDone: (id: string) => void }) {
   );
 }
 
-type ThemeChoice = "light" | "dark" | "system";
-function readTheme(): ThemeChoice {
-  try { const t = localStorage.getItem("dw-theme"); return t === "light" || t === "dark" ? t : "system"; } catch { return "system"; }
-}
-function applyTheme(t: ThemeChoice) {
-  const el = document.documentElement;
-  if (t === "system") delete el.dataset.theme; else el.dataset.theme = t;
-  try { if (t === "system") localStorage.removeItem("dw-theme"); else localStorage.setItem("dw-theme", t); } catch {}
-}
-
-function NavLinks({ role, path }: { role: string; path: string }) {
+function NavLinks({ role, path, compact }: { role: string; path: string; compact?: boolean }) {
   return (
     <nav aria-label="Main" className="space-y-1">
       {nav.filter((n) => can(role, n.roles)).map((n) => {
         const active = n.href === "/app" ? path === n.href : path.startsWith(n.href);
         return (
-          <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined}
-            className={cx("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors", active ? "bg-primary/10 text-leaf" : "text-ink-soft hover:bg-surface-2 hover:text-ink")}>
-            <n.icon className="size-[18px]" aria-hidden /> {n.label}
+          <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} aria-label={compact ? n.label : undefined} title={compact ? n.label : undefined}
+            className={cx("flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors", compact && "justify-center px-0", active ? "bg-primary/10 text-leaf" : "text-ink-soft hover:bg-surface-2 hover:text-ink")}>
+            <n.icon className="size-[18px]" aria-hidden /> {!compact && n.label}
           </Link>
         );
       })}
@@ -84,6 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [chosen, setChosen] = useState<string>();
   const [open, setOpen] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [theme, setThemeState] = useState<ThemeChoice>("system");
   const me = useQuery({ queryKey: ["me"], queryFn: () => api<User>("GET", "/users/me"), retry: false });
   const orgs = useQuery({ queryKey: ["orgs"], enabled: !!me.data, queryFn: () => api<{ data: Organization[] }>("GET", "/organizations") });
@@ -94,6 +86,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     try { setChosen(localStorage.getItem("dw-org") ?? undefined); } catch {}
     setThemeState(readTheme());
+    try { setCollapsed(localStorage.getItem("dw-nav") === "min"); } catch {}
   }, []);
   useEffect(() => setOpen(false), [path]);
   useEffect(() => {
@@ -127,16 +120,17 @@ export function Shell({ children }: { children: ReactNode }) {
     router.push("/login");
   }
   const setTheme = (t: string) => { applyTheme(t as ThemeChoice); setThemeState(t as ThemeChoice); };
+  const toggleNav = () => setCollapsed((v) => { try { localStorage.setItem("dw-nav", v ? "full" : "min"); } catch {} return !v; });
   const go = (href: string) => { setPalette(false); router.push(href); };
   const items = nav.filter((n) => can(org.role, n.roles));
 
-  const orgMenu = (
+  const orgMenuFor = (compact: boolean) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label="Switch organization" className="flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 text-left shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.05)] transition-colors hover:bg-surface-2">
+        <button type="button" aria-label="Switch organization" title={compact ? org.name : undefined} className={cx("flex w-full items-center gap-3 rounded-2xl border border-line bg-surface p-2.5 text-left shadow-[0_1px_2px_rgb(var(--shadow-tint)/0.05)] transition-colors hover:bg-surface-2", compact && "justify-center p-1.5")}>
           <Avatar name={org.name} className="size-9 rounded-xl" />
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{org.name}</span><span className="block truncate text-xs capitalize text-ink-soft">{org.role.replace("_", " ")}</span></span>
-          <ChevronsUpDown className="size-4 text-ink-soft" aria-hidden />
+          {!compact && <><span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{org.name}</span><span className="block truncate text-xs capitalize text-ink-soft">{org.role.replace("_", " ")}</span></span>
+          <ChevronsUpDown className="size-4 text-ink-soft" aria-hidden /></>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" className="w-64">
@@ -148,12 +142,12 @@ export function Shell({ children }: { children: ReactNode }) {
     </DropdownMenu>
   );
 
-  const userMenu = (
+  const userMenuFor = (compact: boolean) => (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <button type="button" aria-label="Account menu" className="flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-surface-2">
+        <button type="button" aria-label="Account menu" className={cx("flex w-full items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-surface-2", compact && "justify-center")}>
           <Avatar name={me.data.name || me.data.email} />
-          <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{me.data.name || "Account"}</span><span className="block truncate text-xs text-ink-soft">{me.data.email}</span></span>
+          {!compact && <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{me.data.name || "Account"}</span><span className="block truncate text-xs text-ink-soft">{me.data.email}</span></span>}
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" side="top" className="w-64">
@@ -169,15 +163,17 @@ export function Shell({ children }: { children: ReactNode }) {
     </DropdownMenu>
   );
 
-  const search = (
-    <button type="button" onClick={() => setPalette(true)} className="flex w-full items-center gap-2.5 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink-soft transition-colors hover:text-ink">
-      <Search className="size-4" aria-hidden /> <span className="flex-1 text-left">Search</span> <Kbd>⌘K</Kbd>
+  const orgMenu = orgMenuFor(false);
+  const userMenu = userMenuFor(false);
+  const search = (compact: boolean) => (
+    <button type="button" aria-label="Search" title={compact ? "Search" : undefined} onClick={() => setPalette(true)} className={cx("flex w-full items-center gap-2.5 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink-soft transition-colors hover:text-ink", compact && "justify-center px-0 py-2.5")}>
+      <Search className="size-4" aria-hidden /> {!compact && <><span className="flex-1 text-left">Search</span> <Kbd>⌘K</Kbd></>}
     </button>
   );
 
   return (
     <Ctx.Provider value={{ user: me.data, org }}>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_1fr]">
+      <div className={cx("min-h-dvh transition-[grid-template-columns] duration-300 lg:grid", collapsed ? "lg:grid-cols-[4.75rem_1fr]" : "lg:grid-cols-[17rem_1fr]")}>
         <header className="glass sticky top-3 z-30 mx-3 mt-3 flex items-center justify-between rounded-full py-2 pl-5 pr-2 lg:hidden">
           <Brand href="/app" />
           <div className="flex items-center gap-1">
@@ -190,12 +186,17 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="mt-6 flex-1 overflow-y-auto"><NavLinks role={org.role} path={path} /></div>
           <div className="border-t border-line pt-3">{userMenu}</div>
         </Sheet>
-        <aside className="hidden border-r border-line bg-surface/70 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-5 lg:p-4">
-          <div className="px-2 pt-2"><Brand href="/app" /></div>
-          {orgMenu}
-          {search}
-          <div className="flex-1 overflow-y-auto"><NavLinks role={org.role} path={path} /></div>
-          <div className="border-t border-line pt-3">{userMenu}</div>
+        <aside aria-label="Sidebar" className={cx("hidden overflow-x-clip border-r border-line bg-surface/70 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:gap-5 lg:p-4", collapsed && "lg:items-stretch lg:px-3")}>
+          <div className={cx("flex items-center pt-2", collapsed ? "flex-col gap-3" : "justify-between px-2")}>
+            {collapsed ? <Link href="/app" aria-label="Docwright home"><Mark /></Link> : <Brand href="/app" />}
+            <Button variant="ghost" size="icon" aria-label={collapsed ? "Expand sidebar" : "Minimize sidebar"} aria-pressed={collapsed} title={collapsed ? "Expand sidebar" : "Minimize sidebar"} onClick={toggleNav} className="size-8 text-ink-soft">
+              {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
+            </Button>
+          </div>
+          {orgMenuFor(collapsed)}
+          {search(collapsed)}
+          <div className="flex-1 overflow-y-auto"><NavLinks role={org.role} path={path} compact={collapsed} /></div>
+          <div className="border-t border-line pt-3">{userMenuFor(collapsed)}</div>
         </aside>
         <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-10 lg:px-12"><div className="mx-auto max-w-6xl">{children}</div></main>
       </div>

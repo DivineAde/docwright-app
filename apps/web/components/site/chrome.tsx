@@ -45,7 +45,8 @@ const cols: [string, [string, string][]][] = [
 
 export function SiteFooter() {
   return (
-    <footer className="mx-auto grid max-w-6xl gap-10 px-5 py-14 text-sm text-ink-soft sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer className="overflow-x-clip">
+    <div className="mx-auto grid max-w-6xl gap-10 px-5 pb-10 pt-14 text-sm text-ink-soft sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <div className="max-w-xs"><Brand /><p className="mt-4 leading-relaxed">Document signing with a proof you can check.</p></div>
       {cols.map(([t, ls]) => (
         <nav key={t} aria-label={t}>
@@ -57,6 +58,8 @@ export function SiteFooter() {
         © 2026 {site.name}. All rights reserved.
         {site.builder.name && <> Designed and built by {site.builder.url ? <a className="text-ink underline underline-offset-4" href={site.builder.url}>{site.builder.name}</a> : site.builder.name}.</>}
       </p>
+    </div>
+    <p aria-hidden className="wordmark reveal display pointer-events-none mx-auto mt-2 select-none whitespace-nowrap text-center font-semibold leading-[0.82] tracking-[-0.055em]">Docwright</p>
     </footer>
   );
 }

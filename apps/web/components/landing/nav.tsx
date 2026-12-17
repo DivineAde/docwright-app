@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useSignedIn } from "@/lib/session";
 import { site } from "@/lib/site";
 import { Brand } from "../brand";
+import { ThemeToggle } from "../site/theme-toggle";
 
 export function LandingNav() {
   const [open, setOpen] = useState(false);
@@ -29,7 +30,8 @@ export function LandingNav() {
             <Link key={l.href} href={l.href} aria-current={current(l.href)} className="rounded-full px-4 py-2 text-sm font-medium text-ink-soft transition-colors hover:text-ink aria-[current=page]:bg-surface-2 aria-[current=page]:text-ink">{l.label}</Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
           {signedIn ? (
             <Button asChild variant="primary" size="sm"><Link href="/app">Open app</Link></Button>
           ) : (<>
